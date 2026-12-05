@@ -129,6 +129,17 @@ def test_stats_with_data(client, app):
     page = client.get("/stats").get_data(as_text=True)
     assert "stats-data" in page and "โน้ตถึงตัวเอง" in page
     assert "1323" in page
+    assert "5 วันแรกของเดือน" in page
+    assert "ข้อมูลจากบันทึกของคุณในเดือนนี้" in page
+    assert '"valence": 2' in page
+    assert 'class="top-mood"' in page and 'id="daily-chart"' in page
+    assert page.count('<div class="num-card">') == 2
+    assert "สัดส่วนอารมณ์" not in page and "วันที่บันทึก" not in page
+    assert "/static/css/style.css?v=2" in page
+    assert "/static/js/stats.js?v=2" in page
+    assert client.get("/static/css/style.css?v=2").status_code == 200
+    chart_script = client.get("/static/js/stats.js?v=2").get_data(as_text=True)
+    assert "dailyValueLabels" in chart_script and "ctx.fillText(label" in chart_script
 
 
 def test_bad_music_url_error_sits_next_to_its_field(client, app):

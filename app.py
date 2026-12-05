@@ -308,15 +308,12 @@ def register_routes(app: Flask) -> None:
              "mood": by_day[day].mood.name if day in by_day else None}
             for day in range(1, cal.days_in_month() + 1)
         ]
-        dist = sorted(stats.distribution().items(), key=lambda kv: -kv[1])
         top = stats.most_frequent_mood()
-        missing = [d["day"] for d in daily if d["valence"] is None and d["day"] <= cal.elapsed_days()]
+        first_five = [{"day": day, "entry": by_day.get(day)} for day in range(1, 6)]
         return render_template(
-            "stats.html", active="stats", stats=stats, cal=cal, dist=dist, top=top,
-            top_count=stats.distribution()[top] if top else 0,
-            max_count=max([n for _, n in dist] + [1]),
-            missing_days=missing, platforms=stats.platform_counts(),
-            chart_data={"daily": daily, "points": stats.mood_map_points(),
+            "stats.html", active="stats", stats=stats, cal=cal, top=top,
+            first_five=first_five,
+            chart_data={"daily": daily,
                         "colors": {m.name: m.color for m in Mood},
                         "labels": {m.name: m.label_th for m in Mood}},
             month_options=_month_options(svc.today()),
