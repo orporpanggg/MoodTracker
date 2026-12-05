@@ -1,0 +1,194 @@
+from datetime import date, timedelta
+
+import pytest
+
+from moodtracker.models import Mood
+
+TODAY = date.today()
+
+
+def svc(app):
+    return app.extensions["service_for"](1)
+
+
+@pytest.mark.parametrize("path", ["/", "/calendar", "/stats", "/about",
+                                  "/calendar?year=2024&month=2", "/stats?year=1999&month=13",
+                                  "/stats?ym=2026-1", "/calendar?selected=bad"])
+def test_pages_ok(client, path):
+    res = client.get(path)
+    assert res.status_code == 200
+    assert "Mood Tracker" in res.get_data(as_text=True)
+
+
+def test_post_entry_saves_and_redirects(client, app):
+    res = client.post("/entry", data={
+        "mood": "happy", "journal": "วันนี้ดี",
+        "music_url": ["https://youtu.be/dQw4w9WgXcQ", "", ""], "music_title": ["เพลงเช้า", "", ""],
+    })
+    assert res.status_code == 302
+    assert res.headers["Location"].endswith(f"/entry/{TODAY.isoformat()}")
+    entry = svc(app).get_entry(TODAY)
+    assert entry.mood is Mood.HAPPY and entry.journal == "วันนี้ดี"
+    assert entry.music_list[0].title == "เพลงเช้า"
+
+    page = client.get(res.headers["Location"], follow_redirects=True).get_data(as_text=True)
+    assert "บันทึกแล้ว" in page
+    assert "https://www.youtube.com/embed/dQw4w9WgXcQ" in page
+    assert "วันนี้บันทึกแล้ว" in client.get("/").get_data(as_text=True)
+
+
+@pytest.mark.parametrize("data, message", [
+    ({"mood": "joyful"}, "เลือกเจ้าโน้ต"),
+    ({}, "เลือกเจ้าโน้ต"),
+    ({"mood": "CALM", "journal": "ก" * 501}, "500"),
+    ({"mood": "CALM", "music_url": "http://insecure.example/x"}, "https://"),
+])
+def test_invalid_post_shows_error(client, app, data, message):
+    res = client.post("/entry", data=data)
+    assert res.status_code == 400
+    assert message in res.get_data(as_text=True)
+    assert svc(app).get_entry(TODAY) is None
+
+
+def test_user_text_is_escaped(client):
+    client.post("/entry", data={"mood": "CALM", "journal": "<script>alert(1)</script>"})
+    page = client.get(f"/entry/{TODAY.isoformat()}").get_data(as_text=True)
+    assert "<script>alert(1)</script>" not in page
+    assert "&lt;script&gt;" in page
+
+
+def test_future_edit_rejected(client, app):
+    future = (TODAY + timedelta(days=3)).isoformat()
+    assert client.get(f"/entry/{future}/edit").status_code == 400
+    res = client.post(f"/entry/{future}/edit", data={"mood": "HAPPY"})
+    assert res.status_code == 400
+    assert svc(app).get_entry(TODAY + timedelta(days=3)) is None
+    assert client.get(f"/entry/{future}").status_code == 404
+
+
+def test_backdated_edit_and_detail(client, app):
+    past = TODAY - timedelta(days=5)
+    res = client.get(f"/entry/{past.isoformat()}")
+    assert res.status_code == 302 and res.headers["Location"].endswith("/edit")
+    assert client.get(f"/entry/{past.isoformat()}/edit").status_code == 200
+    res = client.post(f"/entry/{past.isoformat()}/edit", data={"mood": "SAD", "journal": "เหนื่อยใจ"})
+    assert res.status_code == 302
+    assert svc(app).get_entry(past).mood is Mood.SAD
+    bad = client.post(f"/entry/{past.isoformat()}/edit", data={"mood": "nope"})
+    assert bad.status_code == 400
+    page = client.get(f"/entry/{past.isoformat()}?confirm_delete=1").get_data(as_text=True)
+    assert "ลบเลย" in page
+    cal = client.get(f"/calendar?year={past.year}&month={past.month}&selected={past.isoformat()}")
+    assert "เหนื่อยใจ" in cal.get_data(as_text=True)
+
+
+def test_delete(client, app):
+    client.post("/entry", data={"mood": "ANGRY"})
+    res = client.post(f"/entry/{TODAY.isoformat()}/delete")
+    assert res.status_code == 302 and "/calendar" in res.headers["Location"]
+    assert svc(app).get_entry(TODAY) is None
+
+
+def test_bad_date_404(client):
+    assert client.get("/entry/2026-13-40").status_code == 404
+    assert client.get("/no-such-page").status_code == 404
+
+
+def test_export_csv(client):
+    client.post("/entry", data={"mood": "CALM", "journal": "ok", "music_url": "https://open.spotify.com/track/abc"})
+    res = client.get("/export.csv")
+    assert res.status_code == 200
+    assert res.mimetype == "text/csv"
+    text = res.get_data(as_text=True).lstrip("﻿")
+    assert text.splitlines()[0] == "date,mood,mood_th,valence,arousal,journal,music_urls,platforms"
+    assert "CALM" in text and "Spotify" in text
+
+
+@pytest.mark.parametrize("url, platform", [
+    ("https://open.spotify.com/intl-th/track/abc123?si=x", "Spotify"),
+    ("https://youtu.be/dQw4w9WgXcQ", "YouTube"),
+    ("https://music.youtube.com/watch?v=dQw4w9WgXcQ", "YouTube Music"),
+    ("https://soundcloud.com/a/b", "SoundCloud"),
+    ("https://example.com/song", "ลิงก์เพลง"),
+])
+def test_preview_music(client, url, platform):
+    res = client.get("/api/preview-music", query_string={"url": url})
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["platform"] == platform and body["embed_html"]
+
+
+def test_preview_music_invalid(client):
+    res = client.get("/api/preview-music", query_string={"url": "http://x.com"})
+    assert res.status_code == 400 and "error" in res.get_json()
+
+
+def test_stats_with_data(client, app):
+    for i, mood in enumerate([Mood.HAPPY, Mood.SAD, Mood.SAD]):
+        svc(app).update_entry(TODAY - timedelta(days=i), mood, music_urls=["https://youtu.be/v%d" % i])
+    page = client.get("/stats").get_data(as_text=True)
+    assert "stats-data" in page and "โน้ตถึงตัวเอง" in page
+    assert "1323" in page
+
+
+def test_bad_music_url_error_sits_next_to_its_field(client, app):
+    res = client.post("/entry", data={
+        "mood": "CALM",
+        "music_url": ["https://youtu.be/dQw4w9WgXcQ", "http://insecure.example/x"],
+        "music_title": ["", ""],
+    })
+    page = res.get_data(as_text=True)
+    assert res.status_code == 400
+    assert 'id="err-music_url-1"' in page
+    assert 'aria-describedby="err-music_url-1" aria-invalid="true"' in page
+    assert "ลิงก์เพลงต้องขึ้นต้นด้วย https://" in page
+    assert svc(app).get_entry(TODAY) is None
+
+
+def test_missing_mood_error_marks_the_picker(client):
+    page = client.post("/entry", data={"journal": "x"}).get_data(as_text=True)
+    assert 'aria-describedby="err-mood"' in page and 'id="err-mood"' in page
+
+
+def test_flash_is_a_dismissible_stamp(client):
+    client.post("/entry", data={"mood": "HAPPY"})
+    page = client.get(f"/entry/{TODAY.isoformat()}").get_data(as_text=True)
+    assert "data-flash" in page and "data-flash-close" in page and "บันทึกแล้ว" in page
+
+
+def test_empty_states_share_one_component(client):
+    assert "empty-state--month" in client.get("/calendar?year=2020&month=1").get_data(as_text=True)
+    assert "empty-state--missing" in client.get("/no-such-page").get_data(as_text=True)
+    future = (TODAY + timedelta(days=5)).isoformat()
+    assert "empty-state--future" in client.get(f"/entry/{future}/edit").get_data(as_text=True)
+
+
+def test_skip_link_on_every_page(client):
+    assert 'class="skip-link" href="#main"' in client.get("/about").get_data(as_text=True)
+
+
+def test_preview_api_returns_thai_message_and_field(client):
+    body = client.get("/api/preview-music?url=http://x.example/a").get_json()
+    assert body["error"] == "ลิงก์เพลงต้องขึ้นต้นด้วย https://" and body["field"] == "music_url"
+
+
+def test_duplicate_link_error_sits_on_second_slot(client):
+    url = "https://youtu.be/dQw4w9WgXcQ"
+    page = client.post("/entry", data={"mood": "CALM", "music_url": [url, url]}).get_data(as_text=True)
+    assert 'aria-describedby="err-music_url-1" aria-invalid="true"' in page
+    assert "แนบไว้แล้ว" in page
+
+
+def test_first_save_shows_new_sticker_toast(client):
+    client.post("/entry", data={"mood": "HAPPY"})
+    page = client.get(f"/entry/{TODAY.isoformat()}").get_data(as_text=True)
+    assert "ได้สติกเกอร์ใหม่" in page and "หน้าแรก" in page
+    client.post("/entry", data={"mood": "CALM"})
+    assert "ได้สติกเกอร์ใหม่" not in client.get(f"/entry/{TODAY.isoformat()}").get_data(as_text=True)
+
+
+def test_today_shows_sticker_board(client):
+    page = client.get("/").get_data(as_text=True)
+    assert "สมุดสติกเกอร์" in page and "ได้แล้ว 0/6" in page
+    client.post("/entry", data={"mood": "HAPPY"})
+    assert "ได้แล้ว 1/6" in client.get("/").get_data(as_text=True)
