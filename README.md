@@ -1,7 +1,4 @@
 ![tests](https://github.com/<OWNER>/<REPO>/actions/workflows/tests.yml/badge.svg)
-
-> แทน `<OWNER>/<REPO>` ด้วยชื่อ GitHub repository จริงหลัง push ขึ้น GitHub
-
 # Mood Tracker
 
 เว็บแอปบันทึกอารมณ์ประจำวัน เขียนบันทึกสั้น ๆ และแนบเพลงที่สะท้อนอารมณ์วันนั้น แล้วย้อนดูผ่านปฏิทินและสถิติรายเดือน
