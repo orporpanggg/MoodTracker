@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+htmlcov/
+.coverage
+instance/
+*.db
+
+# local only (agent / editor files)
+.claude/
+CLAUDE.md
+.DS_Store
