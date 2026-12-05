@@ -836,15 +836,24 @@ a.day:hover .day__num { outline: 2px solid var(--rule); }
   padding: 0 var(--s-3); font-family: var(--font-hand); font-size: var(--fs-md); color: var(--ink); cursor: pointer;
 }
 .month-picker select:hover { border-color: var(--dash); }
-.top-mood { background: var(--sticky); border-radius: var(--r-xs); padding: 14px var(--s-4); display: flex; align-items: center; gap: 14px; transform: rotate(-.6deg); }
-.top-mood img { width: 72px; height: 72px; flex: none; }
-.top-mood__text { display: flex; flex-direction: column; --sticky-ink: var(--sticky-ink-yellow); }
-.top-mood__name { font-family: var(--font-hand); font-size: var(--fs-xl); line-height: 1.2; color: var(--ink); }
-.num-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.top-mood { background: #CFE5D8; border-radius: var(--r-lg); padding: 20px var(--s-4); display: flex; align-items: center; gap: 18px; }
+.top-mood img { width: 84px; height: 84px; flex: none; }
+.top-mood__text { display: flex; flex-direction: column; --sticky-ink: var(--text); }
+.top-mood__name { font-family: var(--font-ui); font-size: 36px; line-height: 1.25; font-weight: 700; color: #1D4A38; }
+.month-start { background: var(--card); border: 1.5px solid var(--rule); border-radius: var(--r-lg); padding: 14px var(--s-4); }
+.month-start__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); }
+.month-start__head h2 { font-size: var(--fs-md); }
+.month-start__head span { color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; }
+.month-start__days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-1); margin-top: 10px; }
+.month-start__day { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; color: var(--text); font-size: var(--fs-xs); }
+.month-start__mood, .month-start__empty { width: 52px; height: 52px; border-radius: 50%; }
+.month-start__mood { display: flex; align-items: center; justify-content: center; padding: 3px; background: var(--mood); color: var(--text); font-family: var(--font-hand); font-size: 11px; line-height: 1.1; }
+.month-start__empty { border: 2px dashed var(--dash); background: var(--card); }
+.month-start__day.is-filled { color: var(--ink); font-weight: 500; }
+.num-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
 .num-card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--r-sketch); padding: 10px var(--s-3); display: flex; flex-direction: column; min-width: 0; }
 .num-card__value { font-family: var(--font-hand); font-size: var(--fs-xl); color: var(--ink); white-space: nowrap; }
 .num-card__label { font-size: var(--fs-xs); color: var(--muted); }
-
 .sticky-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
 .sticky-row .sticky:hover { transform: rotate(0) translateY(-2px); }
 .panel-row { display: flex; flex-direction: column; gap: var(--s-3); }
@@ -866,7 +875,10 @@ a.day:hover .day__num { outline: 2px solid var(--rule); }
 .stack-bar { display: flex; height: 16px; border-radius: var(--r-sm); overflow: hidden; gap: 2px; }
 .stack-bar span { background: var(--mood); min-width: 4px; }
 .chart { position: relative; width: 100%; }
-.chart--line { height: 150px; }
+.chart--line { height: 190px; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.chart--line__inner { height: 100%; }
+.chart--line__inner canvas { display: block; }
+.stats-chart-panel { min-width: 0; background: var(--card); border-radius: var(--r-lg); }
 .chart--map { max-width: 360px; aspect-ratio: 1; align-self: center; }
 .note-to-self { padding: var(--s-4) 18px; gap: var(--s-2); }
 .note-to-self .hand { font-size: var(--fs-md); line-height: 1.6; color: var(--sticky-ink); }
@@ -880,7 +892,8 @@ a.day:hover .day__num { outline: 2px solid var(--rule); }
   .panel-row > * { flex: 1 1 340px; }
   .panel { background: none; padding: var(--gutter) 22px; }
   .panel__title { font-size: var(--fs-xl); }
-  .chart--line { height: 220px; }
+  .stats-chart-panel { background: var(--card); padding: 22px; }
+  .chart--line { height: 240px; }
   .note-to-self { padding: 22px var(--s-5); gap: 10px; }
 }
 
