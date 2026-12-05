@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('js')</script>
+  <title>{% block title %}{% endblock %} · Mood Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Itim&family=IBM+Plex+Sans+Thai+Looped:wght@400;500&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="page-{{ active or 'other' }}">
+{% from "partials/_macros.html" import icon, csrf_field with context %}
+{% from "partials/_doodles.html" import sticker_doodle %}
+<a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
+<div class="desk">
+  <div class="desk__inner">
+    {% if current_user %}
+    <nav class="tabs" aria-label="เมนูหลัก">
+      {% set tabs = [('today', 'today_page', 'วันนี้'), ('calendar', 'calendar_page', 'ปฏิทิน'),
+                     ('stats', 'stats_page', 'สถิติ'), ('about', 'about_page', 'อารมณ์')] %}
+      {% for key, endpoint, label in tabs %}
+        <a class="tab tab--{{ key }}{% if active == key %} is-active{% endif %}" href="{{ url_for(endpoint) }}"
+           {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+      <form class="account" method="post" action="{{ url_for('logout') }}">
+        {{ csrf_field() }}
+        <span class="account__email" title="{{ current_user.email }}">{{ current_user.email }}</span>
+        <button type="submit" class="account__logout">{{ icon('logout', 16) }}ออกจากระบบ</button>
+      </form>
+    </nav>
+    {% endif %}
+
+    <div class="notebook">
+      <div class="holes" aria-hidden="true">
+        {% for _ in range(6) %}<span></span>{% endfor %}
+      </div>
+      <main class="page" id="main" tabindex="-1">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash" role="status" data-flash>
+              <div class="flash__body">
+                {% for cat, m in messages if cat != 'badge' %}{% if loop.first %}<span class="flash__stamp">{% endif %}<span>{{ m }} ♪</span>{% if loop.last %}</span>{% endif %}{% endfor %}
+                {% for cat, m in messages if cat == 'badge' %}
+                  <span class="flash__badge">{{ sticker_doodle(30) }}<span>ได้สติกเกอร์ใหม่ <span class="flash__badge-name">{{ m }}</span></span></span>
+                {% endfor %}
+              </div>
+              <button type="button" class="flash__close" data-flash-close aria-label="ปิดข้อความ" hidden>×</button>
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+</div>
+
+{% if current_user %}
+<nav class="mobile-nav" aria-label="เมนูหลัก">
+  <a href="{{ url_for('today_page') }}" {% if active == 'today' %}aria-current="page"{% endif %}>{{ icon('journal', 22) }}วันนี้</a>
+  <a href="{{ url_for('calendar_page') }}" {% if active == 'calendar' %}aria-current="page"{% endif %}>{{ icon('calendar', 22) }}ปฏิทิน</a>
+  <a href="{{ url_for('stats_page') }}" {% if active == 'stats' %}aria-current="page"{% endif %}>{{ icon('stats', 22) }}สถิติ</a>
+  <a href="{{ url_for('about_page') }}" {% if active == 'about' %}aria-current="page"{% endif %}>{{ icon('note', 22) }}อารมณ์</a>
+</nav>
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="16 8 120 120" role="img" aria-label="ดีใจสุด ๆ">
+<circle cx="66" cy="82" r="40" fill="#F28C38" stroke="#2B2A33" stroke-width="3"></circle>
+<path d="M106 82 L106 22 M106 22 C118 27 128 36 123 52 M106 36 C118 41 128 50 123 66" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round"></path>
+<path d="M45 81 Q52 72 59 81 M69 81 Q76 72 83 81" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round"></path>
+<path d="M50 90 Q64 112 78 90 Z" fill="#2B2A33"></path>
+<path d="M57 100 Q64 106 71 100 Q64 96 57 100 Z" fill="#E8707A"></path>
+</svg>

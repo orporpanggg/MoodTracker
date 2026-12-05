@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="16 8 120 120" role="img" aria-label="โกรธ">
+<circle cx="66" cy="82" r="40" fill="#D8504A" stroke="#2B2A33" stroke-width="3"></circle>
+<path d="M106 82 L106 22 M106 22 L124 34 L110 40" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M44 68 L58 75 M84 68 L70 75" fill="none" stroke="#2B2A33" stroke-width="4.5" stroke-linecap="round"></path>
+<circle cx="52" cy="81" r="4" fill="#2B2A33"></circle>
+<circle cx="76" cy="81" r="4" fill="#2B2A33"></circle>
+<path d="M54 100 Q64 92 74 100" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round"></path>
+</svg>

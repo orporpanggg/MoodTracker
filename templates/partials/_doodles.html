@@ -1,0 +1,60 @@
+
+{% macro staff(cls='') -%}
+<svg class="doodle staff {{ cls }}" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 3H240M0 10H240M0 17H240M0 24H240M0 31H240"/></svg>
+{%- endmacro %}
+
+{% macro staff_notes(count) -%}
+{% set ys = [24, 17, 10, 17, 24, 13, 20] %}
+<svg class="doodle staff staff--notes" viewBox="0 0 240 40" aria-hidden="true" focusable="false">
+  <path class="staff__lines" d="M0 7H240M0 14H240M0 21H240M0 28H240M0 35H240"/>
+  {% if count %}
+    {% for i in range([count, 7]|min) %}
+      <g transform="translate({{ 24 + i * 31 }} {{ ys[i] + 4 }})"><g class="staff__note" style="--i: {{ i }}">
+        <ellipse rx="5.2" ry="3.8" transform="rotate(-22)"/><path d="M4.6 -1.6V-19"/>
+      </g></g>
+    {% endfor %}
+  {% else %}
+    <path class="staff__rest" d="M116 8l7 8-5 6 7 8c-5-2-9 1-5 6"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro rest(cls='') -%}
+<svg class="doodle rest {{ cls }}" viewBox="0 0 24 40" aria-hidden="true" focusable="false"><path d="M8 3l8 9-6 7 8 9c-6-2-10 2-6 8"/></svg>
+{%- endmacro %}
+
+{% macro pencil(size=18) -%}
+<svg class="doodle pencil" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 20.5l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.1 19.3z"/><path d="M13.8 6.8l3.4 3.4M4.7 15.9l3.4 3.4"/></svg>
+{%- endmacro %}
+
+{% macro eraser(size=18) -%}
+<svg class="doodle eraser" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 20h11M4.6 15.4l9.9-9.9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11.6 18.4a2 2 0 0 1-1.4.6H8.1a2 2 0 0 1-1.4-.6l-2.1-2.1a2 2 0 0 1 0-2.8z M9.5 10.5l5 5"/></svg>
+{%- endmacro %}
+
+{% macro paperclip(cls='') -%}
+<svg class="doodle paperclip {{ cls }}" viewBox="0 0 24 48" aria-hidden="true" focusable="false"><path d="M8 14v22a5 5 0 0 0 10 0V9a7 7 0 0 0-14 0v28a9 9 0 0 0 18 0V16"/></svg>
+{%- endmacro %}
+
+{% macro pencil_circle() -%}
+<svg class="pencil-circle" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M58 6C82 8 96 26 94 52C92 78 72 95 46 94C20 93 5 74 6 49C7 24 26 6 52 5C61 5 67 7 72 11"/></svg>
+{%- endmacro %}
+
+{% macro smudge(size=20) -%}
+<svg class="doodle smudge" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="9" cy="16.5" rx="4.6" ry="3.4" transform="rotate(-20 9 16.5)"/><path d="M13.2 15.2V3.5"/><path d="M2.5 10.5c3-2.4 5 1.8 8.2-.4s5.2-2.2 8.6.2"/></svg>
+{%- endmacro %}
+
+{% macro loading_notes(label='กำลังโหลด…') -%}
+<span class="loading-notes" role="status">
+  <svg viewBox="0 0 84 30" aria-hidden="true" focusable="false">
+    <path class="loading-notes__staff" d="M0 7H84M0 13H84M0 19H84M0 25H84"/>
+    {% for x in [16, 42, 68] %}
+      <g class="loading-notes__note" style="--i: {{ loop.index0 }}"><g transform="translate({{ x }} 20)"><ellipse rx="4.4" ry="3.2" transform="rotate(-22)"/><path d="M3.9 -1.3V-15"/></g></g>
+    {% endfor %}
+  </svg>
+  <span class="loading-notes__label">{{ label }}</span>
+</span>
+{%- endmacro %}
+
+{% macro sticker_doodle(size=30) -%}
+<svg class="sticker-doodle" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="sticker-doodle__edge" d="M12.0 0.5L14.2 2.4L17.0 1.6L18.1 4.3L21.0 4.8L20.8 7.7L23.2 9.4L21.8 12.0L23.2 14.6L20.8 16.3L21.0 19.2L18.1 19.7L17.0 22.4L14.2 21.6L12.0 23.5L9.8 21.6L7.0 22.4L5.9 19.7L3.0 19.2L3.2 16.3L0.8 14.6L2.2 12.0L0.8 9.4L3.2 7.7L3.0 4.8L5.9 4.3L7.0 1.6L9.8 2.4Z"/><ellipse class="sticker-doodle__note" cx="10.4" cy="15.2" rx="2.8" ry="2.1" transform="rotate(-20 10.4 15.2)"/><path class="sticker-doodle__stem" d="M13 14.6V6.8c1.8.6 3 1.6 2.6 3.4"/></svg>
+{%- endmacro %}

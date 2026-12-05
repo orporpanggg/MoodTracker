@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Mood Tracker">
+<line x1="12" y1="112" x2="108" y2="112" stroke="#E6DCCB" stroke-width="3" stroke-linecap="round"/>
+<circle cx="46" cy="80" r="26" fill="#F6E3E5" stroke="#213F95" stroke-width="5"/>
+<circle cx="38" cy="77" r="3.2" fill="#213F95"/>
+<circle cx="54" cy="77" r="3.2" fill="#213F95"/>
+<path d="M36 87 Q46 96 56 87" fill="none" stroke="#213F95" stroke-width="4" stroke-linecap="round"/>
+<path d="M72 80 L72 16" fill="none" stroke="#213F95" stroke-width="5" stroke-linecap="round"/>
+<path d="M72 16 C88 22 100 32 94 52" fill="none" stroke="#213F95" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="16 8 120 120" role="img" aria-label="สงบ">
+<circle cx="66" cy="82" r="40" fill="#7DB59A" stroke="#2B2A33" stroke-width="3"></circle>
+<path d="M106 82 L106 22 M106 22 C118 27 128 36 123 52" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round"></path>
+<path d="M45 78 Q52 85 59 78 M69 78 Q76 85 83 78 M57 95 Q64 100 71 95" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round"></path>
+</svg>

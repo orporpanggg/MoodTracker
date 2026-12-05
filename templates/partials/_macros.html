@@ -1,0 +1,88 @@
+
+{% macro icon(name, size=18) -%}
+<svg class="icon icon--{{ name }}" width="{{ size }}" height="{{ size }}" viewBox="{{ '0 0 120 120' if name == 'note' else ('0 0 12 12' if name == 'play' else '0 0 24 24') }}" aria-hidden="true" focusable="false">
+  {%- if name == 'journal' -%}<path d="M5 4h11l3 3v13H5z M9 10h7 M9 14h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  {%- elif name == 'calendar' -%}<path d="M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  {%- elif name == 'stats' -%}<path d="M5 20V11 M12 20V5 M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  {%- elif name == 'note' -%}<circle cx="46" cy="80" r="24" fill="none" stroke="currentColor" stroke-width="9"/><path d="M70 80 L70 18 C86 24 98 34 92 52" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+  {%- elif name == 'music' -%}<path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+  {%- elif name == 'music-solid' -%}<path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/>
+  {%- elif name == 'prev' -%}<path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  {%- elif name == 'next' -%}<path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  {%- elif name == 'edit' -%}<path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  {%- elif name == 'trash' -%}<path d="M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  {%- elif name == 'eye' -%}<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+  {%- elif name == 'eye-off' -%}<path d="M3 3l18 18 M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9 M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 5.4-1.6 M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  {%- elif name == 'logout' -%}<path d="M10 4H5v16h5 M14 8l4 4-4 4 M18 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  {%- elif name == 'plus' -%}<path d="M12 5v14 M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  {%- elif name == 'play' -%}<path d="M3 1.5 L10 6 L3 10.5 Z" fill="currentColor"/>
+  {%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro mood_img(mood, size=54, cls='') -%}
+<img class="mood-char {{ cls }}" src="{{ url_for('static', filename=mood.icon_path) }}" alt="{{ mood.label_th }}" width="{{ size }}" height="{{ size }}">
+{%- endmacro %}
+
+{% macro logo(size=38) -%}
+<svg class="logo" width="{{ size }}" height="{{ size }}" viewBox="0 0 120 120" aria-hidden="true"><circle class="logo__head" cx="46" cy="80" r="26" stroke="currentColor" stroke-width="6"/><circle cx="38" cy="77" r="4" fill="currentColor"/><circle cx="54" cy="77" r="4" fill="currentColor"/><path d="M72 80 L72 16 M72 16 C88 22 100 32 94 52" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
+{%- endmacro %}
+
+{% macro wordmark(cls='') -%}
+<span class="wordmark {{ cls }}"><span>Mood</span><span>Tracker</span></span>
+{%- endmacro %}
+
+{% macro music_card(music, index=0, player=False) -%}
+<div class="music-card tape-host" data-music>
+  <span class="tape tape--{{ index % 3 }}" aria-hidden="true"></span>
+  <div class="music-card__inner">
+    {% if player %}
+      <div class="music-card__player" data-player>{{ music.get_embed_html()|safe }}</div>
+    {% endif %}
+    <div class="music-card__row">
+      <span class="music-card__icon">{{ icon('music', 26) }}</span>
+      <span class="music-card__text">
+        <span class="music-card__title">{{ music.display_title }}</span>
+        <span class="music-card__meta">{{ music.platform_name }}</span>
+      </span>
+      <span class="chip chip--platform">{{ music.platform_name }}</span>
+      {% if player %}
+        <a class="play-btn" href="{{ music.url }}" target="_blank" rel="noopener noreferrer"
+           data-toggle-player aria-label="เล่น {{ music.display_title }}">{{ icon('play', 12) }}</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{%- endmacro %}
+
+{% from "partials/_doodles.html" import smudge %}
+{% macro field_error(errors, key) -%}
+  {% if errors.get(key) %}<p class="field-error" id="err-{{ key }}">{{ smudge(18) }}<span>{{ errors[key] }}</span></p>{% endif %}
+{%- endmacro %}
+
+{% macro csrf_field() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro empty_state(variant='month', text=None, action=None, title=None, compact=False) -%}
+{% from "partials/_doodles.html" import rest, staff %}
+{% set presets = {
+  'month':   ('bored',   'ยังไม่มีหน้าไหนในเดือนนี้', (url_for('today_page'), 'เริ่มเขียนวันนี้')),
+  'music':   ('calm',    'ยังไม่ได้แนบเพลง', None),
+  'journal': ('calm',    'วันนี้ไม่ได้เขียนอะไรไว้', None),
+  'missing': ('worried', 'หน้านี้หายไปจากสมุด', (url_for('today_page'), 'กลับไปหน้าวันนี้')),
+  'future':  ('worried', 'หน้านี้ยังมาไม่ถึง', (url_for('today_page'), 'กลับไปหน้าวันนี้')),
+} %}
+{% set p = presets.get(variant, presets['month']) %}
+{% set act = action if action is not none else p[2] %}
+<div class="empty-state empty-state--{{ variant }}{% if compact %} empty-state--compact{% endif %}">
+  <div class="empty-state__art" aria-hidden="true">
+    {{ staff('empty-state__staff') }}
+    {% if not compact %}<img src="{{ url_for('static', filename='img/moods/' ~ p[0] ~ '.svg') }}" alt="" width="88" height="88">{% endif %}
+    {{ rest('empty-state__rest') }}
+  </div>
+  {% if title %}<h1 class="empty-state__title">{{ title }}</h1>{% endif %}
+  <p class="empty-state__text">{{ text or p[1] }}</p>
+  {% if act %}<a class="btn {{ 'btn--secondary btn--sm' if compact else 'btn--primary' }}" href="{{ act[0] }}">{{ act[1] }}</a>{% endif %}
+</div>
+{%- endmacro %}

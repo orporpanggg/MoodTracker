@@ -1,0 +1,83 @@
+{% from "partials/_macros.html" import icon, mood_img, field_error, csrf_field with context %}
+{% from "partials/_doodles.html" import pencil, pencil_circle, smudge, loading_notes %}
+<form class="entry-form" method="post" action="{{ form_action }}" novalidate data-entry-form>
+  {{ csrf_field() }}
+  {% if errors %}
+    <div class="form-errors" role="alert">
+      {{ smudge(22) }}
+      <div>
+        <p class="form-errors__title">ยังบันทึกไม่ได้ ลองแก้ตรงที่ขีดไว้อีกนิดนะ</p>
+        {% for e in errors.values() %}<p>{{ e }}</p>{% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <fieldset class="mood-picker{% if errors.mood %} has-error{% endif %}"
+            {% if errors.mood %}aria-describedby="err-mood"{% endif %}>
+    <legend class="visually-hidden">เลือกอารมณ์</legend>
+    <div class="mood-picker__list" role="radiogroup" aria-label="เลือกอารมณ์">
+      {% for mood in MOODS %}
+        <div class="mood-option" style="--mobile-order: {{ MOBILE_ORDER.index(mood.name) }}; --mood: {{ mood.color }}">
+          <input type="radio" name="mood" id="mood-{{ mood.name|lower }}" value="{{ mood.name }}"
+                 {% if form.mood|upper == mood.name %}checked{% endif %} required>
+          <label for="mood-{{ mood.name|lower }}">
+            {{ pencil_circle() }}
+            {{ mood_img(mood, 56) }}
+            <span>{{ mood.label_th }}</span>
+          </label>
+        </div>
+      {% endfor %}
+    </div>
+    {{ field_error(errors, 'mood') }}
+  </fieldset>
+
+  <section class="journal-card tape-host{% if errors.journal %} has-error{% endif %}">
+    <span class="tape tape--0 mobile-only" aria-hidden="true"></span>
+    <label class="section-label" for="journal">เกิดอะไรขึ้นบ้าง<span class="desktop-only">วันนี้</span></label>
+    <textarea class="ruled" id="journal" name="journal" rows="5" maxlength="{{ MAX_JOURNAL }}"
+              placeholder="เล่าสั้น ๆ ก็ได้นะ" data-journal
+              aria-describedby="journal-counter{% if errors.journal %} err-journal{% endif %}"
+              {% if errors.journal %}aria-invalid="true"{% endif %}>{{ form.journal }}</textarea>
+    <span class="counter" id="journal-counter" data-counter aria-live="polite">{{ form.journal|length }} / {{ MAX_JOURNAL }}</span>
+    {{ field_error(errors, 'journal') }}
+  </section>
+
+  <section class="music-section">
+    <h2 class="section-label">เพลงประจำวัน<span class="desktop-only">นี้</span></h2>
+    {% set filled = form.music_urls|select|list|length %}
+    {% for i in range(MAX_MUSIC) %}
+      {% set url = form.music_urls[i] if i < form.music_urls|length else '' %}
+      {% set title = form.music_titles[i] if i < form.music_titles|length else '' %}
+      {% set err_key = 'music_url-' ~ i %}
+      <div class="music-slot{% if i > 0 and not url %} is-spare{% endif %}{% if errors.get(err_key) %} has-error{% endif %}" data-slot>
+        <div class="music-slot__inputs">
+          <label class="visually-hidden" for="music-url-{{ i }}">ลิงก์เพลงที่ {{ i + 1 }}</label>
+          <input id="music-url-{{ i }}" type="url" name="music_url" value="{{ url }}" inputmode="url"
+                 placeholder="วางลิงก์ Spotify, YouTube, Apple Music หรือ SoundCloud" data-url
+                 {% if errors.get(err_key) %}aria-describedby="err-{{ err_key }}" aria-invalid="true"{% endif %}>
+          <button type="button" class="btn btn--secondary btn--sm" data-preview hidden>ดูตัวอย่าง</button>
+        </div>
+        <p class="field-error" id="err-{{ err_key }}" data-url-error {% if not errors.get(err_key) %}hidden{% endif %}>{{ smudge(18) }}<span>{{ errors.get(err_key, '') }}</span></p>
+        <label class="visually-hidden" for="music-title-{{ i }}">ชื่อเพลงที่ {{ i + 1 }}</label>
+        <input id="music-title-{{ i }}" class="music-slot__title" type="text" name="music_title" value="{{ title }}"
+               maxlength="120" placeholder="ชื่อเพลง · ศิลปิน (ไม่บังคับ)">
+        <div class="music-preview" data-preview-box hidden></div>
+        <template data-loading>{{ loading_notes('กำลังฟังเพลง…') }}</template>
+      </div>
+    {% endfor %}
+    <button type="button" class="btn btn--dashed" data-add-music hidden aria-describedby="music-count-note">
+      {{ icon('plus', 16) }}<span data-add-label>เพิ่มเพลงอีก</span>
+      <span class="btn__count" id="music-count-note">(<span data-music-count>{{ filled }}</span>/{{ MAX_MUSIC }})</span>
+    </button>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn--primary btn--save" data-submit>
+      <span class="btn__label">{{ pencil(20) }}บันทึกหน้านี้</span>
+      <span class="btn__loading" aria-hidden="true">{{ loading_notes('กำลังจด…') }}</span>
+    </button>
+    {% if secondary_link %}
+      <a class="btn btn--secondary" href="{{ secondary_link[0] }}">{{ secondary_link[1] }}</a>
+    {% endif %}
+  </div>
+</form>

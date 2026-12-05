@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import mood_img, icon, csrf_field with context %}
+{% from "partials/_doodles.html" import staff %}
+{% block title %}อารมณ์ทั้ง 10 แบบ{% endblock %}
+
+{% block content %}
+<div class="title-block">
+  <span class="eyebrow">ครอบครัวโน้ตจิ๋ว</span>
+  <h1>อารมณ์ทั้ง 10 แบบ</h1>
+</div>
+<p class="muted about-intro">หางโน้ตชี้ขึ้นคือพลังสูง ห้อยลงคือพลังต่ำ สีตัวคือสีที่จะเห็นในปฏิทิน</p>
+{{ staff('section-staff') }}
+
+<div class="about-grid">
+  {% for mood in MOODS %}
+    <div class="about-card" style="--mood: {{ mood.color }}">
+      <span class="about-card__char">{{ mood_img(mood, 38) }}</span>
+      <span class="about-card__text">
+        <span class="about-card__name">{{ mood.label_th }}</span>
+        <span class="about-card__q">{{ mood.quadrant_th }}</span>
+        <span class="about-card__va desktop-only">valence {{ mood.valence|signed }} · arousal {{ mood.arousal|signed }}</span>
+        <span class="about-card__blurb desktop-only">{{ blurbs[mood.name] }}</span>
+      </span>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="sticky sticky--yellow about-note">
+  <p>จัดกลุ่มตามแนวคิด Circumplex Model ของ Russell (1980) แบบย่อ: แกน valence (ความบวก–ลบ) และ arousal (ระดับพลังงาน) ช่วง −2 ถึง +2</p>
+  <p>ค่านี้เป็นการจัดกลุ่มแบบง่ายเพื่อการแสดงผล ไม่ใช่แบบวัดทางจิตวิทยาที่ผ่านการรับรอง</p>
+  <p class="about-note__hotline">ถ้ารู้สึกไม่ไหว โทรสายด่วนสุขภาพจิต 1323</p>
+</div>
+
+<details class="refs">
+  <summary>เอกสารอ้างอิง</summary>
+  <ol>
+    <li>Caldeira, C., Chen, Y., Chan, L., Pham, V., Chen, Y., &amp; Zheng, K. (2017). Mobile apps for mood tracking: an analysis of features and user reviews. <i>AMIA Annual Symposium Proceedings, 2017</i>, 495–504.</li>
+    <li>Saarikallio, S., &amp; Erkkilä, J. (2007). The role of music in adolescents' mood regulation. <i>Psychology of Music, 35</i>(1), 88–109.</li>
+    <li>Janata, P., Tomic, S. T., &amp; Rakowski, S. K. (2007). Characterisation of music-evoked autobiographical memories. <i>Memory, 15</i>(8), 845–860.</li>
+    <li>Russell, J. A. (1980). A circumplex model of affect. <i>Journal of Personality and Social Psychology, 39</i>(6), 1161–1178.</li>
+    <li>Li, I., Dey, A., &amp; Forlizzi, J. (2010). A stage-based model of personal informatics systems. <i>CHI '10</i>, 557–566.</li>
+    <li>Lieberman, M. D., et al. (2007). Putting feelings into words: Affect labeling disrupts amygdala activity in response to affective stimuli. <i>Psychological Science, 18</i>(5), 421–428.</li>
+    <li>Pennebaker, J. W. (1997). Writing about emotional experiences as a therapeutic process. <i>Psychological Science, 8</i>(3), 162–166.</li>
+  </ol>
+</details>
+<p class="export-link"><a href="{{ url_for('export_csv') }}">ดาวน์โหลดข้อมูลทั้งหมด (CSV)</a></p>
+
+<form class="account-row mobile-only" method="post" action="{{ url_for('logout') }}">
+  {{ csrf_field() }}
+  <span class="account-row__text"><span class="eyebrow">สมุดของ</span><span class="account-row__email">{{ current_user.email }}</span></span>
+  <button type="submit" class="btn btn--secondary btn--sm">{{ icon('logout', 18) }}ออกจากระบบ</button>
+</form>
+{% endblock %}

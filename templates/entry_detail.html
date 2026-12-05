@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import csrf_field with context %}
+{% from "partials/_macros.html" import icon, mood_img, music_card, empty_state %}
+{% from "partials/_doodles.html" import pencil, eraser, staff %}
+{% block title %}{{ entry.entry_date|thaidate('{d} {b} {Y}') }}{% endblock %}
+
+{% block content %}
+{% set day = entry.entry_date.isoformat() %}
+<div class="spread" style="--mood: {{ entry.mood.color }}">
+  <article class="spread__left">
+    <div class="entry-hero mobile-only">
+      <div class="entry-hero__bar">
+        <a class="round-btn" href="{{ url_for('calendar_page', year=entry.entry_date.year, month=entry.entry_date.month, selected=day) }}" aria-label="กลับไปปฏิทิน">{{ icon('prev', 16) }}</a>
+        <span class="entry-hero__actions">
+          <a class="round-btn" href="{{ url_for('edit_entry', day=day) }}" aria-label="แก้ไขบันทึก">{{ icon('edit', 18) }}</a>
+          <a class="round-btn round-btn--danger" href="{{ url_for('entry_detail', day=day, confirm_delete=1) }}#confirm-delete" aria-label="ลบบันทึก">{{ icon('trash', 18) }}</a>
+        </span>
+      </div>
+      {{ mood_img(entry.mood, 104) }}
+      <span class="entry-hero__date">{{ entry.entry_date|thaidate('{A} {d} {B} {Y}') }}</span>
+      <h1 class="entry-hero__mood">{{ entry.mood.label_th }}</h1>
+    </div>
+
+    <a class="back-link desktop-only" href="{{ url_for('calendar_page', year=entry.entry_date.year, month=entry.entry_date.month, selected=day) }}">{{ icon('prev', 16) }}กลับไปปฏิทิน</a>
+    <span class="eyebrow desktop-only">หน้าบันทึก</span>
+    <h1 class="entry-date desktop-only">{{ entry.entry_date|thaidate('{A} {d} {B} {Y}') }}</h1>
+    <div class="mood-box desktop-only">
+      {{ mood_img(entry.mood, 110) }}
+      <div class="mood-box__text">
+        <span class="mood-box__name">{{ entry.mood.label_th }}</span>
+        <span class="chips">
+          <span class="chip chip--card">{{ entry.mood.quadrant_th }}</span>
+          <span class="chip chip--card">valence {{ entry.mood.valence|signed }} · arousal {{ entry.mood.arousal|signed }}</span>
+        </span>
+      </div>
+    </div>
+
+    {% if confirm_delete %}
+      <div class="confirm-box" id="confirm-delete" role="alertdialog" aria-labelledby="confirm-title">
+        <span class="confirm-box__art" aria-hidden="true">{{ eraser(40) }}</span>
+        <p id="confirm-title" class="confirm-box__title">ลบหน้าวันที่ {{ entry.entry_date|thaidate('{d} {B} {Y}') }} ใช่ไหม?</p>
+        <p>บันทึกและเพลงที่แนบไว้จะหายไปทั้งหมด กู้คืนไม่ได้นะ</p>
+        <form method="post" action="{{ url_for('delete_entry', day=day) }}" class="confirm-box__actions">
+          {{ csrf_field() }}
+          <button type="submit" class="btn btn--danger-solid">{{ eraser(18) }}ลบเลย</button>
+          <a class="btn btn--secondary" href="{{ url_for('entry_detail', day=day) }}">ไม่ลบแล้ว</a>
+        </form>
+      </div>
+    {% endif %}
+
+    <div class="journal-view tape-host">
+      <span class="tape tape--0 mobile-only" aria-hidden="true"></span>
+      {% if entry.journal %}
+        <div class="ruled ruled--view">{{ entry.journal }}</div>
+      {% else %}
+        {{ empty_state('journal', action=(url_for('edit_entry', day=day), 'เขียนเพิ่ม'), compact=True) }}
+      {% endif %}
+    </div>
+
+    <div class="entry-actions desktop-only">
+      <a class="btn btn--secondary btn--hand" href="{{ url_for('edit_entry', day=day) }}">{{ pencil(18) }}แก้ไขหน้านี้</a>
+      <a class="btn btn--danger" href="{{ url_for('entry_detail', day=day, confirm_delete=1) }}#confirm-delete">{{ eraser(18) }}ลบบันทึก</a>
+    </div>
+  </article>
+
+  <section class="spread__right" aria-labelledby="songs-title">
+    <h2 id="songs-title" class="songs-title">เพลงของวันนี้{% if entry.has_music() %}<span class="desktop-only"> ({{ entry.music_list|length }})</span>{% endif %}</h2>
+    {% if entry.has_music() %}
+      <div class="music-list">
+        {% for m in entry.music_list %}{{ music_card(m, loop.index0, player=True) }}{% endfor %}
+      </div>
+    {% else %}
+      {{ empty_state('music', text='วันนี้ยังไม่ได้แนบเพลง', action=(url_for('edit_entry', day=day), 'เพิ่มเพลง'), compact=True) }}
+    {% endif %}
+
+    <nav class="day-nav" aria-label="วันก่อนหน้าและถัดไป">
+      {% if prev_entry %}
+        <a href="{{ url_for('entry_detail', day=prev_entry.entry_date.isoformat()) }}" aria-label="หน้าก่อน {{ prev_entry.entry_date|thaidate('{d} {B}') }}">
+          {{ icon('prev', 14) }}{{ mood_img(prev_entry.mood, 30) }}{{ prev_entry.entry_date|thaidate('{d} {b}') }}
+        </a>
+      {% else %}<span></span>{% endif %}
+      {% if next_entry %}
+        <a href="{{ url_for('entry_detail', day=next_entry.entry_date.isoformat()) }}" aria-label="หน้าถัดไป {{ next_entry.entry_date|thaidate('{d} {B}') }}">
+          {{ next_entry.entry_date|thaidate('{d} {b}') }}{{ mood_img(next_entry.mood, 30) }}{{ icon('next', 14) }}
+        </a>
+      {% endif %}
+    </nav>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/entry_form.js') }}" defer></script>
+{% endblock %}

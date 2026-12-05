@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import empty_state %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{{ empty_state(variant or 'missing', text=message, title=title) }}
+{% endblock %}

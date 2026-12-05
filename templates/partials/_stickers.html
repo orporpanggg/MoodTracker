@@ -1,0 +1,26 @@
+{% from "partials/_macros.html" import icon %}
+{% macro sticker_board(board) -%}
+{% set got = board|selectattr('earned')|list|length %}
+<section class="box sticker-box" aria-labelledby="sticker-title">
+  <div class="sticker-box__head">
+    <h2 id="sticker-title" class="box__title">สมุดสติกเกอร์</h2>
+    <span class="sticker-box__count">ได้แล้ว {{ got }}/{{ board|length }}</span>
+  </div>
+  <ul class="sticker-board">
+    {% for p in board %}
+      <li class="sticker sticker--{{ p.badge.tone }}{% if not p.earned %} is-locked{% endif %}"
+          style="--tilt: {{ [-5, 4, -3, 6, -4, 3][loop.index0 % 6] }}deg" title="{{ p.badge.description_th }}">
+        <span class="sticker__face" aria-hidden="true">{{ icon(p.badge.icon, 22) }}</span>
+        <span class="sticker__title">{{ p.badge.title_th }}</span>
+        {% if p.earned %}
+          <span class="sticker__meta">ได้แล้ว</span>
+        {% else %}
+          <span class="sticker__meta">{{ p.current }}/{{ p.goal }}</span>
+          <span class="sticker__bar" aria-hidden="true"><span style="width: {{ p.percent }}%"></span></span>
+        {% endif %}
+        <span class="visually-hidden">· {{ p.badge.description_th }}{% if not p.earned %} (ยังไม่ได้){% endif %}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{%- endmacro %}

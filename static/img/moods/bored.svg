@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="16 8 120 120" role="img" aria-label="เบื่อ">
+<circle cx="66" cy="82" r="40" fill="#B9AD9C" stroke="#2B2A33" stroke-width="3"></circle>
+<path d="M106 82 L104 24 M104 24 C112 30 114 42 110 50" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round"></path>
+<path d="M45 76 L59 76 M69 76 L83 76 M56 97 L72 97" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round"></path>
+<circle cx="52" cy="80" r="3.5" fill="#2B2A33"></circle>
+<circle cx="76" cy="80" r="3.5" fill="#2B2A33"></circle>
+</svg>

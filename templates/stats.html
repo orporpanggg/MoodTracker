@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import icon, mood_img, empty_state %}
+{% from "partials/_doodles.html" import staff %}
+{% block title %}สถิติ{% endblock %}
+
+{% block content %}
+{% set month_th = cal.month|month_name %}
+{% set be_year = cal.year + 543 %}
+<div class="stats-head">
+  <div class="stats-head__title">
+    <span class="eyebrow">สรุปเดือน<span class="mobile-only"> · {{ be_year }}</span></span>
+    <h1>{{ month_th }}<span class="desktop-only"> {{ be_year }}</span></h1>
+  </div>
+  <div class="stats-head__controls">
+    <a class="round-btn round-btn--card" href="{{ url_for('stats_page', year=prev_ym[0], month=prev_ym[1]) }}" aria-label="เดือนก่อน">{{ icon('prev', 16) }}</a>
+    <form class="month-picker desktop-only" method="get" action="{{ url_for('stats_page') }}" data-month-picker>
+      <label for="month-select">เดือน</label>
+      <select id="month-select" name="ym" onchange="this.form.submit()">
+        {% for y, m in month_options %}
+          <option value="{{ y }}-{{ m }}" {% if (y, m) == (cal.year, cal.month) %}selected{% endif %}>{{ m|month_name }} {{ y + 543 }}</option>
+        {% endfor %}
+      </select>
+      <noscript><button type="submit" class="btn btn--secondary btn--sm">ดู</button></noscript>
+    </form>
+    <a class="round-btn round-btn--card" href="{{ url_for('stats_page', year=next_ym[0], month=next_ym[1]) }}" aria-label="เดือนถัดไป">{{ icon('next', 16) }}</a>
+  </div>
+</div>
+
+{% if stats.is_empty() %}
+  {{ empty_state('month') }}
+{% else %}
+  <div class="sticky-row desktop-only">
+    <div class="sticky sticky--yellow sticky--tilt-l2 sticky--with-char">
+      {{ mood_img(top, 58) }}
+      <span class="sticky__stack">
+        <span class="sticky__label">อารมณ์ที่พบบ่อยสุด</span>
+        <span class="sticky__mid">{{ top.label_th }} {{ top_count }} วัน</span>
+      </span>
+    </div>
+    <div class="sticky sticky--blush sticky--tilt-r2">
+      <span class="sticky__label">บันทึกเดือนนี้</span>
+      <span class="sticky__num">{{ stats.total_days() }} / {{ cal.elapsed_days() }} วัน</span>
+    </div>
+    <div class="sticky sticky--sky sticky--tilt-l3">
+      <span class="sticky__label">ติดกันยาวที่สุด</span>
+      <span class="sticky__num">{{ stats.longest_streak() }} วัน</span>
+    </div>
+    <div class="sticky sticky--mint sticky--tilt-r">
+      <span class="sticky__label">ค่า valence เฉลี่ย</span>
+      <span class="sticky__num">{{ stats.average_valence()|signed }}</span>
+    </div>
+  </div>
+
+  <div class="top-mood mobile-only">
+    {{ mood_img(top, 72) }}
+    <span class="top-mood__text">
+      <span class="sticky__label">เดือนนี้คุณรู้สึก</span>
+      <span class="top-mood__name">{{ top.label_th }} บ่อยสุด</span>
+      <span class="sticky__label">{{ top_count }} จาก {{ stats.total_days() }} วันที่บันทึก</span>
+    </span>
+  </div>
+  <div class="num-row mobile-only">
+    <div class="num-card"><span class="num-card__value">{{ stats.total_days() }}/{{ cal.elapsed_days() }}</span><span class="num-card__label">วันที่บันทึก</span></div>
+    <div class="num-card"><span class="num-card__value">{{ stats.longest_streak() }} วัน</span><span class="num-card__label">ติดกันยาวสุด</span></div>
+    <div class="num-card"><span class="num-card__value">{{ stats.days_with_music() }} วัน</span><span class="num-card__label">มีเพลงแนบ</span></div>
+  </div>
+
+  <div class="panel-row">
+    <section class="panel">
+      <h2 class="panel__title">สัดส่วนอารมณ์</h2>
+      <div class="dist-rows desktop-only">
+        {% for mood, n in dist %}
+          <div class="dist-row">
+            {{ mood_img(mood, 28) }}
+            <span class="dist-row__name">{{ mood.label_th }}</span>
+            <span class="bar"><span class="bar__fill" style="--mood: {{ mood.color }}; width: {{ (n / max_count * 100)|round(1) }}%"></span></span>
+            <span class="dist-row__n">{{ n }} วัน</span>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="stack-bar mobile-only" role="img" aria-label="สัดส่วนอารมณ์ เดือน{{ month_th }}: {% for mood, n in dist if n %}{{ mood.label_th }} {{ n }} วัน{{ ', ' if not loop.last }}{% endfor %}">
+        {% for mood, n in dist if n %}<span style="--mood: {{ mood.color }}; flex: {{ n }} 1 0"></span>{% endfor %}
+      </div>
+      <div class="legend legend--sm mobile-only">
+        {% for mood, n in dist if n %}
+          <span class="legend__item"><span class="dot" style="--mood: {{ mood.color }}"></span>{{ mood.label_th }} {{ n }}</span>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel desktop-only">
+      <h2 class="panel__title">Mood map</h2>
+      <span class="muted small">แกนนอน: บวก–ลบ · แกนตั้ง: ระดับพลังงาน · วงใหญ่ = เกิดบ่อย</span>
+      <div class="chart chart--map">
+        <canvas id="mood-map" role="img" aria-label="แผนภาพอารมณ์ตามแกน valence และ arousal ของเดือน{{ month_th }}"></canvas>
+      </div>
+    </section>
+  </div>
+
+  {{ staff('section-staff') }}
+  <section class="panel">
+    <h2 class="panel__title">อารมณ์รายวัน</h2>
+    {% if missing_days %}
+      <span class="muted small desktop-only">เส้นขาด = วันที่ไม่ได้บันทึก ({{ missing_days[:8]|join(', ') }}{% if missing_days|length > 8 %} …{% endif %} {{ month_th }})</span>
+    {% endif %}
+    <div class="chart chart--line">
+      <canvas id="daily-chart" role="img" aria-label="กราฟเส้นค่า valence รายวันของเดือน{{ month_th }}"></canvas>
+    </div>
+  </section>
+
+  <div class="panel-row">
+    <section class="panel desktop-only">
+      <h2 class="panel__title">เพลงที่แนบ {{ stats.music_total() }} เพลง</h2>
+      {% if platforms %}
+        {% set pmax = platforms.values()|max %}
+        {% for name, n in platforms.items() %}
+          <div class="dist-row">
+            <span class="dist-row__platform">{{ name }}</span>
+            <span class="bar"><span class="bar__fill bar__fill--ink" style="width: {{ (n / pmax * 100)|round(1) }}%"></span></span>
+            <span class="dist-row__n dist-row__n--sm">{{ n }}</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        {{ empty_state('music', text='เดือนนี้ยังไม่ได้แนบเพลง', action=False, compact=True) }}
+      {% endif %}
+    </section>
+    <section class="sticky sticky--yellow sticky--tilt-r3 note-to-self">
+      <h2 class="panel__title">โน้ตถึงตัวเอง</h2>
+      <p class="hand">{{ stats.insight_message() }}</p>
+      <p class="small">แอปนี้ไม่ใช่เครื่องมือวินิจฉัย ถ้ารู้สึกไม่ไหว โทรสายด่วนสุขภาพจิต 1323 ได้ตลอด 24 ชั่วโมง</p>
+    </section>
+  </div>
+
+  <p class="export-link"><a href="{{ url_for('export_csv') }}">ดาวน์โหลดข้อมูลทั้งหมด (CSV)</a></p>
+  <script type="application/json" id="stats-data">{{ chart_data|tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if not stats.is_empty() %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/stats.js') }}" defer></script>
+{% endif %}
+{% endblock %}

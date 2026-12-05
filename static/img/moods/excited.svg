@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="16 8 120 120" role="img" aria-label="ตื่นเต้น">
+<circle cx="66" cy="82" r="40" fill="#EC7FA9" stroke="#2B2A33" stroke-width="3"></circle>
+<path d="M106 82 L106 22 M106 22 C118 27 128 36 123 52 M106 36 C118 41 128 50 123 66" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round"></path>
+<circle cx="52" cy="78" r="6.5" fill="#2B2A33"></circle>
+<circle cx="76" cy="78" r="6.5" fill="#2B2A33"></circle>
+<circle cx="54.5" cy="75.5" r="2.2" fill="#FFFDF8"></circle>
+<circle cx="78.5" cy="75.5" r="2.2" fill="#FFFDF8"></circle>
+<path d="M54 92 Q64 105 74 92 Z" fill="#2B2A33"></path>
+</svg>

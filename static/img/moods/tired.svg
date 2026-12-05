@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="16 8 120 120" role="img" aria-label="เหนื่อย">
+<ellipse cx="66" cy="90" rx="42" ry="34" fill="#8FA3BA" stroke="#2B2A33" stroke-width="3"></ellipse>
+<path d="M108 90 L108 48 Q108 30 92 28 M92 28 C86 34 84 42 88 48" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round"></path>
+<path d="M45 84 Q52 88 59 84 M69 84 Q76 88 83 84" fill="none" stroke="#2B2A33" stroke-width="3.5" stroke-linecap="round"></path>
+<ellipse cx="64" cy="103" rx="5" ry="6.5" fill="#2B2A33"></ellipse>
+</svg>

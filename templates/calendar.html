@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import icon, mood_img, empty_state %}
+{% from "partials/_doodles.html" import paperclip, pencil_circle %}
+{% block title %}ปฏิทิน{% endblock %}
+
+{% block content %}
+{% set month_th = cal.month|month_name %}
+{% set be_year = cal.year + 543 %}
+<div class="two-col two-col--calendar">
+  <div class="two-col__main">
+    <div class="cal-head">
+      <a class="round-btn round-btn--blush" href="{{ url_for('calendar_page', year=prev_ym[0], month=prev_ym[1]) }}" aria-label="เดือนก่อน">{{ icon('prev', 18) }}</a>
+      <div class="cal-head__title">
+        <span class="eyebrow">ปฏิทินอารมณ์<span class="mobile-only"> · {{ be_year }}</span></span>
+        <h1>{{ month_th }}<span class="desktop-only"> {{ be_year }}</span></h1>
+      </div>
+      <a class="round-btn round-btn--blush" href="{{ url_for('calendar_page', year=next_ym[0], month=next_ym[1]) }}" aria-label="เดือนถัดไป">{{ icon('next', 18) }}</a>
+    </div>
+
+    <div class="cal-grid" aria-label="ปฏิทินอารมณ์ {{ month_th }} {{ be_year }}">
+      {% for wd in ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'] %}
+        <span class="cal-grid__wd">{{ wd }}<span class="desktop-only">.</span></span>
+      {% endfor %}
+      {% for week in cal.weeks() %}
+        {% for cell in week %}
+          {% if cell is none %}
+            <span class="day day--blank" aria-hidden="true"></span>
+          {% else %}
+            {% set is_sel = selected_date == cell.date %}
+            {% set link = url_for('calendar_page', year=cal.year, month=cal.month, selected=cell.date.isoformat()) %}
+            {% set label = cell.day ~ ' ' ~ month_th %}
+            {% if cell.entry %}
+              <a class="day day--entry{% if is_sel %} is-selected{% endif %}{% if cell.is_today %} is-today{% endif %}"
+                 href="{{ link }}" style="--mood: {{ cell.entry.mood.color }}"
+                 aria-label="{{ label }} · {{ cell.entry.mood.label_th }}{% if cell.entry.has_music() %} · มีเพลง{% endif %}"
+                 {% if is_sel %}aria-current="date"{% endif %}>
+                {% if is_sel %}{{ pencil_circle() }}{% endif %}
+                <span class="day__num">{{ cell.day }}</span>
+                <span class="day__char">{{ mood_img(cell.entry.mood, 46) }}</span>
+                {% if cell.entry.has_music() %}<span class="day__music">{{ icon('music-solid', 14) }}</span>{% endif %}
+              </a>
+            {% elif cell.date <= today %}
+              <a class="day day--skipped{% if is_sel %} is-selected{% endif %}{% if cell.is_today %} is-today{% endif %}"
+                 href="{{ link }}" aria-label="{{ label }} · ยังไม่ได้บันทึก" {% if is_sel %}aria-current="date"{% endif %}>
+                {% if is_sel %}{{ pencil_circle() }}{% endif %}
+                <span class="day__num">{{ cell.day }}</span>
+              </a>
+            {% else %}
+              <span class="day day--future" aria-label="{{ label }} · ยังมาไม่ถึง" aria-disabled="true"><span class="day__num">{{ cell.day }}</span></span>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+
+    <div class="legend desktop-only" aria-label="สีของแต่ละอารมณ์">
+      {% for mood in MOODS %}
+        <span class="legend__item"><span class="dot" style="--mood: {{ mood.color }}"></span>{{ mood.label_th }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <aside class="two-col__side cal-side">
+    <div class="cal-side__head mobile-only">
+      <h2>หน้าที่เลือก</h2>
+      <span>บันทึก {{ cal.entry_count }}/{{ cal.elapsed_days() }} วัน · มีเพลง {{ stats.days_with_music() }} วัน</span>
+    </div>
+
+    {% if cal.entry_count == 0 %}
+      {{ empty_state('month') }}
+    {% elif selected_entry %}
+      {% set e = selected_entry %}
+      <div class="sel-card tape-host" style="--mood: {{ e.mood.color }}">
+        {{ paperclip('sel-card__clip') }}
+        <span class="sel-card__date desktop-only">{{ e.entry_date|thaidate('{a}. {d} {b} {Y}') }}</span>
+        <div class="sel-card__main">
+          <span class="sel-card__char">{{ mood_img(e.mood, 64) }}</span>
+          <span class="sel-card__body">
+            <span class="sel-card__date mobile-only">{{ e.entry_date|thaidate('{A} {d} {b}') }}{% if e.has_music() %} · {{ e.music_list|length }} เพลง{% endif %}</span>
+            <span class="sel-card__mood">{{ e.mood.label_th }}</span>
+            {% if e.journal %}<span class="sel-card__journal">{{ e.journal }}</span>{% endif %}
+          </span>
+        </div>
+        {% for m in e.music_list[:1] %}
+          <span class="chip chip--card desktop-only">♪ {{ m.display_title }} · {{ m.platform_name }}</span>
+        {% endfor %}
+        <a class="btn btn--primary btn--hand sel-card__open" href="{{ url_for('entry_detail', day=e.entry_date.isoformat()) }}">เปิดหน้านี้</a>
+      </div>
+    {% elif selected_date %}
+      <div class="sel-card sel-card--empty tape-host">
+        {{ paperclip('sel-card__clip') }}
+        <span class="sel-card__date">{{ selected_date|thaidate('{a}. {d} {b} {Y}') }}</span>
+        <span class="sel-card__mood">ยังไม่ได้เขียนหน้านี้</span>
+        <a class="btn btn--primary btn--hand" href="{{ url_for('today_page') if selected_date == today else url_for('edit_entry', day=selected_date.isoformat()) }}">
+          {{ 'เขียนวันนี้' if selected_date == today else 'เขียนย้อนหลัง' }}</a>
+      </div>
+    {% endif %}
+
+    <div class="sticky sticky--yellow sticky--tilt-l month-note desktop-only">
+      <span class="sticky__title">เดือนนี้</span>
+      <span>บันทึก {{ cal.entry_count }} จาก {{ cal.elapsed_days() }} วัน</span>
+      <span>แนบเพลง {{ stats.days_with_music() }} วัน</span>
+      <a href="{{ url_for('stats_page', year=cal.year, month=cal.month) }}">ดูสถิติเต็ม</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}

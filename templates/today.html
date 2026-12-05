@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import wordmark, icon, mood_img, logo, music_card %}
+{% from "partials/_doodles.html" import staff, staff_notes, pencil %}
+{% from "partials/_stickers.html" import sticker_board %}
+{% block title %}วันนี้{% endblock %}
+
+{% block content %}
+<header class="page-head desktop-only">
+  <a class="brand" href="{{ url_for('today_page') }}">{{ logo(38) }}{{ wordmark() }}</a>
+  <span class="stamp">{{ today|thaidate('{a}. {d} {b} {Y}') }}</span>
+</header>
+
+<header class="mobile-head mobile-only">
+  <div class="mobile-head__text">
+    <span class="eyebrow">{{ greeting }}</span>
+    <span class="mobile-head__date">{{ today|thaidate('{A} {d} {B}') }}</span>
+  </div>
+  <span class="chip chip--streak">{{ icon('music-solid', 14) }}{{ streak }} วันติด</span>
+</header>
+
+<div class="two-col">
+  <div class="two-col__main">
+    {% if entry and not errors %}
+      <div class="title-block">
+        <span class="eyebrow">หน้าวันนี้</span>
+        <h1>วันนี้บันทึกแล้ว</h1>
+        <span class="subtitle">อยากเปลี่ยนใจหรือเพิ่มเพลง กดแก้ไขได้ตลอดวันนะ</span>
+      </div>
+      <div class="summary-card tape-host" style="--mood: {{ entry.mood.color }}">
+        <span class="tape tape--0" aria-hidden="true"></span>
+        <div class="summary-card__mood">
+          {{ mood_img(entry.mood, 96) }}
+          <div>
+            <span class="summary-card__name">{{ entry.mood.label_th }}</span>
+            <span class="chip">{{ entry.mood.quadrant_th }}</span>
+          </div>
+        </div>
+        {% if entry.journal %}<p class="summary-card__journal">{{ entry.journal }}</p>{% endif %}
+        {% if entry.has_music() %}
+          <div class="summary-card__music">
+            {% for m in entry.music_list %}<span class="chip">♪ {{ m.display_title }} · {{ m.platform_name }}</span>{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+      <div class="form-actions">
+        <a class="btn btn--primary" href="{{ url_for('entry_detail', day=today.isoformat()) }}">เปิดหน้านี้</a>
+        <a class="btn btn--secondary" href="{{ url_for('edit_entry', day=today.isoformat()) }}">{{ pencil(18) }}แก้ไขหน้านี้</a>
+      </div>
+    {% else %}
+      <div class="title-block">
+        <span class="eyebrow">หน้าวันนี้</span>
+        <h1>วันนี้เป็นไงบ้าง?</h1>
+        <span class="subtitle">เลือกเจ้าโน้ตที่ตรงกับใจ แล้วเล่าให้ฟังหน่อยนะ</span>
+      </div>
+      {% with form_action=url_for('record_entry'), secondary_link=(url_for('calendar_page'), 'ดูหน้าที่บันทึกแล้ว') %}
+        {% include "partials/_entry_form.html" %}
+      {% endwith %}
+    {% endif %}
+  </div>
+
+  <aside class="two-col__side">
+    <div class="sticky sticky--yellow sticky--tilt-r streak-note desktop-only">
+      <span class="sticky__label">บันทึกติดกัน</span>
+      <span class="sticky__big">{{ streak }} วัน</span>
+      {{ staff_notes(streak) }}
+      <span class="sticky__hand">{% if streak %}อย่าลืมกลับมาเขียนพรุ่งนี้นะ{% else %}เริ่มนับวันแรกกันเลย{% endif %}</span>
+    </div>
+    {{ sticker_board(stickers) }}
+    <div class="box desktop-only">
+      <h2 class="box__title">7 วันที่ผ่านมา</h2>
+      {{ staff('box__staff') }}
+      <div class="week-strip">
+        {% for d, e in recent %}
+          <a class="week-strip__day" href="{{ url_for('entry_detail', day=d.isoformat()) }}"
+             aria-label="{{ d|thaidate('{A} {d} {B}') }}{% if e %} · {{ e.mood.label_th }}{% else %} · ยังไม่ได้บันทึก{% endif %}">
+            {% if e %}{{ mood_img(e.mood, 30) }}{% else %}<span class="week-strip__blank"></span>{% endif %}
+            <span>{{ d|thaidate('{a}') }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="box desktop-only">
+      <h2 class="box__title">ลองถามตัวเอง</h2>
+      <p class="hand">วันนี้มีเรื่องไหนที่อยากจำไว้ แล้วเพลงอะไรที่เข้ากับเรื่องนั้น?</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/entry_form.js') }}" defer></script>
+{% endblock %}
