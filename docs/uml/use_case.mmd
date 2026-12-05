@@ -1,0 +1,27 @@
+flowchart LR
+    User((ผู้ใช้))
+    subgraph System["Mood Tracker"]
+        UC1([เลือกอารมณ์ประจำวัน])
+        UC2([เขียนบันทึกประจำวัน])
+        UC3([แนบลิงก์เพลง])
+        UC4([ดูปฏิทินอารมณ์])
+        UC5([ดูรายละเอียดรายวัน / ฟังเพลง])
+        UC6([แก้ไข / ลบบันทึก])
+        UC7([ดูสถิติรายเดือน])
+        UC8([Export ข้อมูล CSV])
+        UC9([สร้างสมุด / สมัครด้วยอีเมล])
+        UC10([เข้าสู่ระบบ])
+        UC11([ออกจากระบบ])
+    end
+    User --- UC1
+    User --- UC2
+    User --- UC3
+    User --- UC4
+    User --- UC7
+    User --- UC8
+    User --- UC9
+    User --- UC10
+    User --- UC11
+    UC1 -.include.-> UC10
+    UC4 -.include.-> UC5
+    UC5 -.extend.-> UC6

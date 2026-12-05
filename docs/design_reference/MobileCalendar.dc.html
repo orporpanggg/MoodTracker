@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ปฏิทิน — มือถือ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Itim&family=IBM+Plex+Sans+Thai+Looped:wght@400;500&display=swap">
+<style>
+body{margin:0}
+a{color:#213F95}a:hover{color:#16296A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F8F2E7; font-family: 'IBM Plex Sans Thai Looped', sans-serif; color: #2B2A33; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex: 1; min-height: 0; padding: 18px 20px 12px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end">
+      <div style="display: flex; flex-direction: column">
+        <span style="font-size: 13px; color: #6E6558">ปฏิทินอารมณ์ · 2569</span>
+        <h1 style="margin: 0; font-family: 'Itim', sans-serif; font-weight: 400; font-size: 30px; line-height: 1.2; color: #213F95">พฤศจิกายน</h1>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <a href="MobileCalendar.dc.html" aria-label="เดือนก่อน" style="width: 44px; height: 44px; border-radius: 50%; background: #FFFDF8; border: 1px solid #E6DCCB; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#213F95" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+        <a href="MobileCalendar.dc.html" aria-label="เดือนถัดไป" style="width: 44px; height: 44px; border-radius: 50%; background: #FFFDF8; border: 1px solid #E6DCCB; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="#213F95" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+      </div>
+    </div>
+
+    <div style="background: #FFFDF8; border: 1px solid #E6DCCB; border-radius: 20px; padding: 12px 10px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 6px">
+      <span style="text-align: center; font-size: 12px; color: #6E6558">จ</span>
+      <span style="text-align: center; font-size: 12px; color: #6E6558">อ</span>
+      <span style="text-align: center; font-size: 12px; color: #6E6558">พ</span>
+      <span style="text-align: center; font-size: 12px; color: #6E6558">พฤ</span>
+      <span style="text-align: center; font-size: 12px; color: #6E6558">ศ</span>
+      <span style="text-align: center; font-size: 12px; color: #6E6558">ส</span>
+      <span style="text-align: center; font-size: 12px; color: #6E6558">อา</span>
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="42">
+        <sc-if value="{{c.empty}}" hint-placeholder-val="{{ false }}">
+          <div style="height: 44px"></div>
+        </sc-if>
+        <sc-if value="{{c.hasEntry}}" hint-placeholder-val="{{ true }}">
+          <a href="MobileEntry.dc.html" aria-label="{{c.label}}" style="height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none">
+            <span style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Itim', sans-serif; font-size: 15px; color: #2B2A33; {{c.dot}}">{{c.day}}</span>
+          </a>
+        </sc-if>
+        <sc-if value="{{c.skipped}}" hint-placeholder-val="{{ false }}">
+          <div style="height: 44px; display: flex; align-items: center; justify-content: center">
+            <span style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; border: 1.5px dashed #D8CCB7; display: flex; align-items: center; justify-content: center; font-family: 'Itim', sans-serif; font-size: 15px; color: #8A7F70">{{c.day}}</span>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <h2 style="margin: 0; font-family: 'Itim', sans-serif; font-weight: 400; font-size: 20px; color: #213F95">หน้าที่เลือก</h2>
+      <span style="font-size: 12px; color: #6E6558">บันทึก 27/30 วัน · มีเพลง 17 วัน</span>
+    </div>
+
+    <a href="MobileEntry.dc.html" style="position: relative; background: #FFFDF8; border: 1px solid #E6DCCB; border-radius: 18px; padding: 14px; display: flex; gap: 12px; align-items: center; text-decoration: none; color: #2B2A33">
+      <span style="position: absolute; top: -9px; right: 30px; width: 62px; height: 18px; background: #F0C9CE; opacity: 0.85; transform: rotate(4deg)" aria-hidden="true"></span>
+      <span style="width: 64px; height: 64px; flex: none; border-radius: 16px; background: #F28C3833; display: flex; align-items: center; justify-content: center">
+        <dc-import name="MoodChar" mood="ECSTATIC" size="{{ 54 }}" hint-size="54px,54px"></dc-import>
+      </span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #6E6558">อาทิตย์ 16 พ.ย. · 2 เพลง</span>
+        <span style="font-family: 'Itim', sans-serif; font-size: 20px; color: #213F95">ดีใจสุด ๆ</span>
+        <span style="font-family: 'Itim', sans-serif; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">สอบกลางภาคเสร็จแล้ว ไปกินหมูกระทะ</span>
+      </span>
+    </a>
+
+  </div>
+  <div style="flex: none"><dc-import name="MobileNav" active="calendar" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const color = { ECSTATIC:'#F28C38', EXCITED:'#EC7FA9', HAPPY:'#F2C14E', CALM:'#7DB59A', BORED:'#B9AD9C', TIRED:'#8FA3BA', WORRIED:'#A98BD1', SAD:'#5B7FC4', STRESSED:'#B5568F', ANGRY:'#D8504A' };
+    const data = ['HAPPY*','CALM','TIRED*',null,'WORRIED','STRESSED*','HAPPY*','EXCITED*','CALM','BORED','TIRED*',null,'SAD*','CALM*','HAPPY','ECSTATIC*','HAPPY*','WORRIED','STRESSED*','ANGRY','TIRED*','CALM*','HAPPY','BORED',null,'EXCITED*','HAPPY*','CALM','HAPPY*','WORRIED*'];
+    const cells = [];
+    for (let i = 0; i < 6; i++) cells.push({ empty: true, hasEntry: false, skipped: false });
+    data.forEach((v, i) => {
+      const day = i + 1;
+      if (!v) { cells.push({ empty: false, hasEntry: false, skipped: true, day }); return; }
+      const mood = v.replace('*', '');
+      const sel = day === 16;
+      cells.push({ empty: false, hasEntry: true, skipped: false, day, label: day + ' พฤศจิกายน',
+        dot: 'background: ' + color[mood] + '59; border: 2.5px solid ' + (sel ? '#213F95' : color[mood]) + (sel ? '; outline: 2px solid #F6E3E5' : '') });
+    });
+    while (cells.length < 42) cells.push({ empty: true, hasEntry: false, skipped: false });
+    return { cells };
+  }
+}
+</script>
+</body>
+</html>

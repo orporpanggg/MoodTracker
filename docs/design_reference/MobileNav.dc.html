@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>MobileNav component</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Itim&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 84px; box-sizing: border-box; padding: 0 16px 16px; font-family: 'Itim', sans-serif">
+  <nav aria-label="เมนูหลัก" style="height: 68px; border-radius: 24px; background: #213F95; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px; box-sizing: border-box">
+    <a href="MobileToday.dc.html" aria-current="{{todayCur}}" style="border-radius: 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-decoration: none; font-size: 13px; {{todayStyle}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z M9 10h7 M9 14h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>วันนี้
+    </a>
+    <a href="MobileCalendar.dc.html" aria-current="{{calCur}}" style="border-radius: 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-decoration: none; font-size: 13px; {{calStyle}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>ปฏิทิน
+    </a>
+    <a href="MobileStats.dc.html" aria-current="{{statsCur}}" style="border-radius: 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-decoration: none; font-size: 13px; {{statsStyle}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11 M12 20V5 M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg>สถิติ
+    </a>
+    <a href="MobileAbout.dc.html" aria-current="{{aboutCur}}" style="border-radius: 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-decoration: none; font-size: 13px; {{aboutStyle}}">
+      <svg width="22" height="22" viewBox="0 0 120 120" aria-hidden="true"><circle cx="46" cy="80" r="24" fill="none" stroke="currentColor" stroke-width="9"></circle><path d="M70 80 L70 18 C86 24 98 34 92 52" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"></path></svg>อารมณ์
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["today","calendar","stats","about"],"default":"today"},"$preview":{"width":390,"height":84}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'today';
+    const s = (key) => a === key ? 'background: #F6E3E5; color: #213F95' : 'background: transparent; color: #C9D3F0';
+    const c = (key) => a === key ? 'page' : 'false';
+    return {
+      todayStyle: s('today'), calStyle: s('calendar'), statsStyle: s('stats'), aboutStyle: s('about'),
+      todayCur: c('today'), calCur: c('calendar'), statsCur: c('stats'), aboutCur: c('about')
+    };
+  }
+}
+</script>
+</body>
+</html>

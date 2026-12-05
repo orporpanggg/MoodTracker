@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>วันนี้ — มือถือ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Itim&family=IBM+Plex+Sans+Thai+Looped:wght@400;500&display=swap">
+<style>
+body{margin:0}
+a{color:#213F95}a:hover{color:#16296A}
+textarea:focus{outline:2px solid #213F95;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F8F2E7; font-family: 'IBM Plex Sans Thai Looped', sans-serif; color: #2B2A33; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex: 1; min-height: 0; padding: 18px 20px 12px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <div style="display: flex; flex-direction: column">
+        <span style="font-size: 13px; color: #6E6558">สวัสดีตอนเย็น</span>
+        <span style="font-family: 'Itim', sans-serif; font-size: 19px; color: #213F95">ศุกร์ 4 ธันวาคม</span>
+      </div>
+      <span style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #F6E3E5; font-size: 13px; font-weight: 500; color: #213F95">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#213F95" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="6" cy="18" r="3" fill="#213F95"></circle><circle cx="17" cy="16" r="3" fill="#213F95"></circle></svg>12 วันติด
+      </span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-family: 'Itim', sans-serif; font-weight: 400; font-size: 30px; line-height: 1.2; color: #213F95">วันนี้เป็นไงบ้าง?</h1>
+      <span style="font-size: 14px; color: #6E6558">เลือกเจ้าโน้ตที่ตรงกับใจ แล้วเล่าให้ฟังหน่อยนะ</span>
+    </div>
+
+    <div style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px 6px" role="group" aria-label="เลือกอารมณ์">
+      <sc-for list="{{moods}}" as="m" hint-placeholder-count="10">
+        <button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="flex: none; width: 76px; cursor: pointer; padding: 8px 0 6px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: 'Itim', sans-serif; font-size: 14px; color: #2B2A33; {{m.btnStyle}}">
+          <dc-import name="MoodChar" mood="{{m.key}}" size="{{ 56 }}" hint-size="56px,56px"></dc-import>
+          <span style="white-space: nowrap">{{m.th}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="position: relative; margin-top: 4px">
+      <span style="position: absolute; top: -9px; left: 26px; width: 70px; height: 18px; background: #F0C9CE; opacity: 0.85; transform: rotate(-4deg)" aria-hidden="true"></span>
+      <div style="background: #FFFDF8; border: 1px solid #E6DCCB; border-radius: 18px; padding: 16px 16px 10px; display: flex; flex-direction: column; gap: 4px">
+        <label for="m-journal" style="font-family: 'Itim', sans-serif; font-size: 18px; color: #213F95">เกิดอะไรขึ้นบ้าง</label>
+        <textarea id="m-journal" rows="3" style="width: 100%; box-sizing: border-box; height: 90px; border: none; resize: none; padding: 1px 2px 0; background-color: transparent; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 29px, #E6DCCB 29px, #E6DCCB 30px); line-height: 30px; font-family: 'Itim', sans-serif; font-size: 17px; color: #2B2A33">ฝนตกทั้งวัน แต่ได้ฟังเพลงโปรดระหว่างนั่งรถกลับบ้าน ใจเย็นลงเยอะเลย</textarea>
+        <span style="align-self: flex-end; font-size: 12px; color: #6E6558">68 / 500</span>
+      </div>
+    </div>
+
+    <div style="background: #FFFDF8; border: 1px solid #E6DCCB; border-radius: 18px; padding: 12px 12px 12px 16px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-family: 'Itim', sans-serif; font-size: 18px; color: #213F95">เพลงประจำวัน</span>
+      <div style="display: flex; gap: 10px; align-items: center">
+        <div style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: #213F95; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#F6E3E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="6" cy="18" r="3" fill="none" stroke="#F6E3E5" stroke-width="2"></circle><circle cx="17" cy="16" r="3" fill="none" stroke="#F6E3E5" stroke-width="2"></circle></svg>
+        </div>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-family: 'Itim', sans-serif; font-size: 17px">[ชื่อเพลง]</span>
+          <span style="font-size: 12px; color: #6E6558">[ศิลปิน] · Spotify</span>
+        </div>
+        <button type="button" aria-label="เพิ่มเพลง" style="width: 44px; height: 44px; flex: none; border-radius: 14px; border: 1.5px dashed #C9BBA3; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14" fill="none" stroke="#6E6558" stroke-width="2.5" stroke-linecap="round"></path></svg></button>
+      </div>
+    </div>
+
+    <button type="button" style="margin-top: auto; min-height: 54px; border-radius: 18px; border: none; background: #213F95; color: #FFFDF8; font-family: 'Itim', sans-serif; font-size: 20px; cursor: pointer">บันทึกหน้านี้</button>
+  </div>
+  <div style="flex: none"><dc-import name="MobileNav" active="today" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: 'CALM' }; }
+  renderVals() {
+    const list = [['CALM','สงบ'],['HAPPY','มีความสุข'],['EXCITED','ตื่นเต้น'],['ECSTATIC','ดีใจสุด ๆ'],['TIRED','เหนื่อย'],['BORED','เบื่อ'],['WORRIED','กังวล'],['SAD','เศร้า'],['STRESSED','เครียด'],['ANGRY','โกรธ']];
+    const picked = this.state.picked;
+    return { moods: list.map(([key, th]) => ({
+      key, th,
+      pressed: key === picked ? 'true' : 'false',
+      btnStyle: key === picked ? 'background: #FFFDF8; border: 2px solid #213F95' : 'background: transparent; border: 2px solid transparent',
+      pick: () => this.setState({ picked: key })
+    })) };
+  }
+}
+</script>
+</body>
+</html>

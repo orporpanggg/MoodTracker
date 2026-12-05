@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Mood Tracker — โลโก้และแบรนด์</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Itim&family=IBM+Plex+Sans+Thai+Looped:wght@400;500&display=swap">
+<style>
+body{margin:0}
+a{color:#213F95}a:hover{color:#16296A}
+</style>
+</helmet>
+<div style="width: 1200px; height: 960px; box-sizing: border-box; padding: 56px 64px; background: #F8F2E7; color: #2B2A33; font-family: 'IBM Plex Sans Thai Looped', sans-serif; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <p style="margin: 0; font-size: 14px; color: #6E6558; letter-spacing: 0.04em">Brand identity · v1</p>
+      <h1 style="margin: 0; font-family: 'Itim', sans-serif; font-weight: 400; font-size: 44px; color: #213F95">โลโก้ “โน้ตยิ้ม”</h1>
+    </div>
+    <p style="margin: 0; max-width: 420px; font-size: 15px; line-height: 1.6; color: #6E6558">หัวโน้ตดนตรีคือใบหน้าที่บอกอารมณ์ ส่วนเส้นบรรทัดด้านล่างคือหน้าสมุดไดอารี่ เพลงกับบันทึกจึงอยู่ในเครื่องหมายเดียวกัน</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <div style="background: #FFFDF8; border: 1px solid #E6DCCB; border-radius: 18px; height: 300px; display: flex; align-items: center; justify-content: center; gap: 28px">
+      <svg width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="โลโก้โน้ตยิ้ม">
+        <line x1="12" y1="112" x2="108" y2="112" stroke="#E6DCCB" stroke-width="3" stroke-linecap="round"></line>
+        <circle cx="46" cy="80" r="26" fill="#F6E3E5" stroke="#213F95" stroke-width="5"></circle>
+        <circle cx="38" cy="77" r="3.2" fill="#213F95"></circle>
+        <circle cx="54" cy="77" r="3.2" fill="#213F95"></circle>
+        <path d="M36 87 Q46 96 56 87" fill="none" stroke="#213F95" stroke-width="4" stroke-linecap="round"></path>
+        <path d="M72 80 L72 16" fill="none" stroke="#213F95" stroke-width="5" stroke-linecap="round"></path>
+        <path d="M72 16 C88 22 100 32 94 52" fill="none" stroke="#213F95" stroke-width="5" stroke-linecap="round"></path>
+      </svg>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-family: 'Itim', sans-serif; font-size: 46px; line-height: 1.05; color: #213F95">Mood</span>
+        <span style="font-family: 'Itim', sans-serif; font-size: 46px; line-height: 1.05; color: #213F95">Tracker</span>
+        <span style="margin-top: 10px; font-size: 14px; color: #6E6558">บันทึกความรู้สึก พร้อมเพลงประจำวัน</span>
+      </div>
+    </div>
+    <div style="background: #213F95; border-radius: 18px; height: 300px; display: flex; align-items: center; justify-content: center; gap: 28px">
+      <svg width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="โลโก้โน้ตยิ้ม แบบพื้นเข้ม">
+        <line x1="12" y1="112" x2="108" y2="112" stroke="#3B58AE" stroke-width="3" stroke-linecap="round"></line>
+        <circle cx="46" cy="80" r="26" fill="#F6E3E5" stroke="#F8F2E7" stroke-width="5"></circle>
+        <circle cx="38" cy="77" r="3.2" fill="#213F95"></circle>
+        <circle cx="54" cy="77" r="3.2" fill="#213F95"></circle>
+        <path d="M36 87 Q46 96 56 87" fill="none" stroke="#213F95" stroke-width="4" stroke-linecap="round"></path>
+        <path d="M72 80 L72 16" fill="none" stroke="#F8F2E7" stroke-width="5" stroke-linecap="round"></path>
+        <path d="M72 16 C88 22 100 32 94 52" fill="none" stroke="#F8F2E7" stroke-width="5" stroke-linecap="round"></path>
+      </svg>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-family: 'Itim', sans-serif; font-size: 46px; line-height: 1.05; color: #F8F2E7">Mood</span>
+        <span style="font-family: 'Itim', sans-serif; font-size: 46px; line-height: 1.05; color: #F6E3E5">Tracker</span>
+        <span style="margin-top: 10px; font-size: 14px; color: #D3DBF2">บันทึกความรู้สึก พร้อมเพลงประจำวัน</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 24px">
+    <div style="background: #FFFDF8; border: 1px solid #E6DCCB; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font-family: 'Itim', sans-serif; font-weight: 400; font-size: 22px; color: #213F95">ไอคอนแอป</h2>
+      <div style="display: flex; align-items: flex-end; gap: 18px">
+        <div style="width: 120px; height: 120px; border-radius: 28px; background: #213F95; display: flex; align-items: center; justify-content: center">
+          <svg width="88" height="88" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="46" cy="80" r="26" fill="#F6E3E5" stroke="#F8F2E7" stroke-width="5"></circle>
+            <circle cx="38" cy="77" r="3.2" fill="#213F95"></circle>
+            <circle cx="54" cy="77" r="3.2" fill="#213F95"></circle>
+            <path d="M36 87 Q46 96 56 87" fill="none" stroke="#213F95" stroke-width="4" stroke-linecap="round"></path>
+            <path d="M72 80 L72 16" fill="none" stroke="#F8F2E7" stroke-width="6" stroke-linecap="round"></path>
+            <path d="M72 16 C88 22 100 32 94 52" fill="none" stroke="#F8F2E7" stroke-width="6" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div style="width: 72px; height: 72px; border-radius: 17px; background: #213F95; display: flex; align-items: center; justify-content: center">
+          <svg width="52" height="52" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="46" cy="80" r="26" fill="#F6E3E5" stroke="#F8F2E7" stroke-width="6"></circle>
+            <circle cx="38" cy="77" r="4" fill="#213F95"></circle>
+            <circle cx="54" cy="77" r="4" fill="#213F95"></circle>
+            <path d="M72 80 L72 16" fill="none" stroke="#F8F2E7" stroke-width="8" stroke-linecap="round"></path>
+            <path d="M72 16 C88 22 100 32 94 52" fill="none" stroke="#F8F2E7" stroke-width="8" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div style="width: 36px; height: 36px; border-radius: 9px; background: #213F95; display: flex; align-items: center; justify-content: center">
+          <svg width="26" height="26" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="46" cy="80" r="28" fill="#F6E3E5"></circle>
+            <path d="M72 80 L72 16 C88 22 100 32 94 52" fill="none" stroke="#F8F2E7" stroke-width="12" stroke-linecap="round"></path>
+          </svg>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6E6558">120 · 72 · 36 px ขนาดเล็กตัดหน้ายิ้มออกให้ยังอ่านรูปทรงโน้ตได้ ใช้เป็น favicon</p>
+    </div>
+
+    <div style="background: #FFFDF8; border: 1px solid #E6DCCB; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: 'Itim', sans-serif; font-weight: 400; font-size: 22px; color: #213F95">สีแบรนด์</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <div style="display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 10px; background: #213F95; flex: none"></span><span style="font-size: 13px; line-height: 1.35">Ink<br><span style="color: #6E6558">#213F95</span></span></div>
+        <div style="display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 10px; background: #F6E3E5; border: 1px solid #E6DCCB; flex: none"></span><span style="font-size: 13px; line-height: 1.35">Blush<br><span style="color: #6E6558">#F6E3E5</span></span></div>
+        <div style="display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 10px; background: #F8F2E7; border: 1px solid #E6DCCB; flex: none"></span><span style="font-size: 13px; line-height: 1.35">Paper<br><span style="color: #6E6558">#F8F2E7</span></span></div>
+        <div style="display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 10px; background: #FFFDF8; border: 1px solid #E6DCCB; flex: none"></span><span style="font-size: 13px; line-height: 1.35">Card<br><span style="color: #6E6558">#FFFDF8</span></span></div>
+        <div style="display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 10px; background: #2B2A33; flex: none"></span><span style="font-size: 13px; line-height: 1.35">Text<br><span style="color: #6E6558">#2B2A33</span></span></div>
+        <div style="display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 10px; background: #E6DCCB; flex: none"></span><span style="font-size: 13px; line-height: 1.35">Rule<br><span style="color: #6E6558">#E6DCCB</span></span></div>
+      </div>
+    </div>
+
+    <div style="background: #FFFDF8; border: 1px solid #E6DCCB; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: 'Itim', sans-serif; font-weight: 400; font-size: 22px; color: #213F95">ตัวอักษร</h2>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-family: 'Itim', sans-serif; font-size: 34px; line-height: 1.2; color: #213F95">วันนี้เป็นไงบ้าง?</span>
+        <span style="font-size: 13px; color: #6E6558">Itim — หัวข้อและข้อความบันทึก</span>
+      </div>
+      <div style="height: 1px; background: #E6DCCB"></div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 20px; font-weight: 500; color: #2B2A33">บันทึกวันนี้ · 12 วันติด</span>
+        <span style="font-size: 13px; color: #6E6558">IBM Plex Sans Thai Looped — ปุ่ม เมนู ตัวเลข</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

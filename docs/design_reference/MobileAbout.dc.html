@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>อารมณ์ทั้ง 10 แบบ — มือถือ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Itim&family=IBM+Plex+Sans+Thai+Looped:wght@400;500&display=swap">
+<style>
+body{margin:0}
+a{color:#213F95}a:hover{color:#16296A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F8F2E7; font-family: 'IBM Plex Sans Thai Looped', sans-serif; color: #2B2A33; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex: 1; min-height: 0; padding: 18px 20px 12px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 13px; color: #6E6558">ครอบครัวโน้ตจิ๋ว</span>
+      <h1 style="margin: 0; font-family: 'Itim', sans-serif; font-weight: 400; font-size: 30px; line-height: 1.2; color: #213F95">อารมณ์ทั้ง 10 แบบ</h1>
+    </div>
+    <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #6E6558">หางโน้ตชี้ขึ้นคือพลังสูง ห้อยลงคือพลังต่ำ สีตัวคือสีที่จะเห็นในปฏิทิน</p>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{moods}}" as="m" hint-placeholder-count="10">
+        <div style="background: #FFFDF8; border: 1px solid #E6DCCB; border-radius: 16px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; height: 62px; box-sizing: border-box">
+          <span style="width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{m.tint}}">
+            <dc-import name="MoodChar" mood="{{m.key}}" size="{{ 38 }}" hint-size="38px,38px"></dc-import>
+          </span>
+          <span style="display: flex; flex-direction: column; min-width: 0">
+            <span style="font-family: 'Itim', sans-serif; font-size: 17px; line-height: 1.2">{{m.th}}</span>
+            <span style="font-size: 11px; color: #6E6558; white-space: nowrap">{{m.q}}</span>
+          </span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background: #FCEFC4; border-radius: 16px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; line-height: 1.55; color: #4F4316">จัดกลุ่มตามแนวคิด Circumplex Model ของ Russell (1980) แบบย่อ ไม่ใช่แบบวัดทางจิตวิทยา</span>
+      <span style="font-size: 12px; font-weight: 500; color: #4F4316">ถ้ารู้สึกไม่ไหว โทรสายด่วนสุขภาพจิต 1323</span>
+    </div>
+  </div>
+  <div style="flex: none"><dc-import name="MobileNav" active="about" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const list = [['ECSTATIC','ดีใจสุด ๆ','บวก · พลังสูง','#F28C38'],['EXCITED','ตื่นเต้น','บวก · พลังสูง','#EC7FA9'],['HAPPY','มีความสุข','บวก · พลังสูง','#F2C14E'],['CALM','สงบ','บวก · พลังต่ำ','#7DB59A'],['BORED','เบื่อ','ลบ · พลังต่ำ','#B9AD9C'],['TIRED','เหนื่อย','ลบ · พลังต่ำ','#8FA3BA'],['WORRIED','กังวล','ลบ · พลังสูง','#A98BD1'],['SAD','เศร้า','ลบ · พลังต่ำ','#5B7FC4'],['STRESSED','เครียด','ลบ · พลังสูง','#B5568F'],['ANGRY','โกรธ','ลบ · พลังสูง','#D8504A']];
+    return { moods: list.map(([key, th, q, c]) => ({ key, th, q, tint: c + '33' })) };
+  }
+}
+</script>
+</body>
+</html>

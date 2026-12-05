@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor U as ผู้ใช้
+    participant R as Flask Route
+    participant S as MoodTrackerService
+    participant F as MusicFactory
+    participant E as MoodEntry
+    participant DB as SQLiteMoodRepository
+
+    U->>R: POST /entry (mood, journal, urls)
+    R->>S: record_today(mood, journal, urls)
+    S->>DB: find_by_date(today)
+    DB-->>S: None หรือ MoodEntry เดิม
+    S->>E: new MoodEntry / change_mood()
+    S->>E: write_journal(text)
+    loop แต่ละ URL
+        S->>F: create(url)
+        F-->>S: SpotifyMusic / YouTubeMusic / ...
+        S->>E: attach_music(music)
+    end
+    S->>DB: save(entry)
+    DB-->>S: ok
+    S-->>R: entry
+    R-->>U: redirect /entry/<date> + flash "บันทึกแล้ว"
