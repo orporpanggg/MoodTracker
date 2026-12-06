@@ -572,6 +572,8 @@ button, a, label, select { touch-action: manipulation; }
 }
 .music-slot input:hover { border-color: var(--dash); }
 .music-slot__inputs input { flex: 1 1 220px; width: auto; }
+.music-slot__remove { flex: none; min-width: 88px; background: var(--blush); }
+.music-slot__remove:hover { background: color-mix(in srgb, var(--danger) 12%, var(--blush)); }
 .music-slot .music-slot__title { height: 44px; font-size: var(--fs-base); }
 .music-slot input:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; border-color: var(--ink); }
 .music-slot input::placeholder, .journal-card textarea::placeholder { color: var(--muted); opacity: .8; }
@@ -690,6 +692,8 @@ button, a, label, select { touch-action: manipulation; }
 .songs-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2); }
 .songs-title { font-size: var(--fs-lg); }
 .songs-count { font-size: var(--fs-sm); color: var(--muted); }
+.entry-music-form { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-3); }
+.entry-music-form > button { align-self: start; }
 .day-nav {
   display: flex; justify-content: space-between; gap: var(--s-3); border-top: 1.5px dashed var(--rule); padding-top: 18px;
 }
