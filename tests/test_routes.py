@@ -135,9 +135,9 @@ def test_stats_with_data(client, app):
     assert 'class="top-mood"' in page and 'id="daily-chart"' in page
     assert page.count('<div class="num-card">') == 2
     assert "สัดส่วนอารมณ์" not in page and "วันที่บันทึก" not in page
-    assert "/static/css/style.css?v=5" in page
+    assert "/static/css/style.css?v=7" in page
     assert "/static/js/stats.js?v=2" in page
-    assert client.get("/static/css/style.css?v=5").status_code == 200
+    assert client.get("/static/css/style.css?v=7").status_code == 200
     chart_script = client.get("/static/js/stats.js?v=2").get_data(as_text=True)
     assert "dailyValueLabels" in chart_script and "ctx.fillText(label" in chart_script
 
@@ -208,3 +208,51 @@ def test_today_shows_sticker_board(client):
 def test_today_page_shows_monthly_row(client):
     page = client.get("/").get_data(as_text=True)
     assert "ประจำเดือน" in page and "0/20" in page
+
+
+def test_calendar_stops_at_this_month(client):
+    nxt = (TODAY.replace(day=28) + timedelta(days=5))
+    for path in (f"/calendar?year={nxt.year}&month={nxt.month}", "/calendar?year=2099&month=1"):
+        res = client.get(path)
+        assert res.status_code == 302 and res.headers["Location"].endswith("/calendar")
+    page = client.get("/calendar").get_data(as_text=True)
+    assert "is-disabled" in page and "cal-today-link" not in page
+    assert 'aria-label="เดือนถัดไป"' not in page
+
+
+def test_past_month_has_way_back(client):
+    page = client.get("/calendar?year=2024&month=2").get_data(as_text=True)
+    assert "cal-today-link" in page and "เดือนนี้</a>" in page
+    assert 'aria-label="เดือนถัดไป"' in page and "is-disabled" not in page
+    assert "/stats?year=2024&amp;month=2" in page
+
+
+@pytest.mark.parametrize("path", ["/calendar?month=13", "/calendar?year=abc", "/calendar?ym=2026-99"])
+def test_calendar_bad_month_redirects(client, path):
+    res = client.get(path)
+    assert res.status_code == 302 and res.headers["Location"].endswith("/calendar")
+
+
+def test_future_day_is_described_for_screen_readers(client):
+    page = client.get("/calendar").get_data(as_text=True)
+    if TODAY.day < 28:
+        assert "ยังมาไม่ถึง</span>" in page and 'aria-disabled="true"' not in page
+
+
+def test_not_found_page_copy(client, anon_client):
+    page = client.get("/no-such-page").get_data(as_text=True)
+    assert "หน้านี้ไม่มีในสมุด" in page and "ดูปฏิทิน" in page
+    anon = anon_client.get("/no-such-page")
+    assert anon.status_code == 404 and "ดูปฏิทิน" not in anon.get_data(as_text=True)
+    assert client.post("/about").status_code == 405
+
+
+def test_server_error_page_is_thai(app, client):
+    app.config["PROPAGATE_EXCEPTIONS"] = False
+
+    @app.get("/boom")
+    def boom():
+        raise RuntimeError("x")
+
+    res = client.get("/boom")
+    assert res.status_code == 500 and "มีบางอย่างผิดพลาด" in res.get_data(as_text=True)
