@@ -32,26 +32,23 @@
 <span class="wordmark {{ cls }}"><span>Mood</span><span>Tracker</span></span>
 {%- endmacro %}
 
-{% macro music_card(music, index=0, player=False) -%}
-<div class="music-card tape-host" data-music>
+{% macro music_card(music, index=0) -%}
+<div class="music-card tape-host"{% if music.platform_name == 'Spotify' %} data-song-metadata="{{ url_for('spotify_metadata', url=music.canonical_url) }}"{% endif %}>
   <span class="tape tape--{{ index % 3 }}" aria-hidden="true"></span>
-  <div class="music-card__inner">
-    {% if player %}
-      <div class="music-card__player" data-player>{{ music.get_embed_html()|safe }}</div>
-    {% endif %}
-    <div class="music-card__row">
-      <span class="music-card__icon">{{ icon('music', 26) }}</span>
+  <details class="music-card__inner music-card__disclosure" name="entry-music">
+    <summary class="music-card__row">
+      <span class="music-card__icon" aria-hidden="true">{{ icon('music', 26) }}</span>
       <span class="music-card__text">
-        <span class="music-card__title">{{ music.display_title }}</span>
+        <span class="music-card__title"{% if not music.title %} data-song-title{% endif %}>{{ music.title or ('เพลงจาก Spotify' if music.platform_name == 'Spotify' else music.display_title) }}</span>
         <span class="music-card__meta">{{ music.platform_name }}</span>
       </span>
-      <span class="chip chip--platform">{{ music.platform_name }}</span>
-      {% if player %}
-        <a class="play-btn" href="{{ music.url }}" target="_blank" rel="noopener noreferrer"
-           data-toggle-player aria-label="เล่น {{ music.display_title }}">{{ icon('play', 12) }}</a>
-      {% endif %}
-    </div>
-  </div>
+      <span class="music-card__toggle">
+        <span class="music-card__expand">แสดงตัวเล่น</span>
+        <span class="music-card__collapse">ซ่อนตัวเล่น</span>
+      </span>
+    </summary>
+    <div class="music-card__player">{{ music.get_embed_html()|safe }}</div>
+  </details>
 </div>
 {%- endmacro %}
 

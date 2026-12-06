@@ -67,7 +67,7 @@
     <h2 id="songs-title" class="songs-title">เพลงของวันนี้{% if entry.has_music() %}<span class="desktop-only"> ({{ entry.music_list|length }})</span>{% endif %}</h2>
     {% if entry.has_music() %}
       <div class="music-list">
-        {% for m in entry.music_list %}{{ music_card(m, loop.index0, player=True) }}{% endfor %}
+        {% for m in entry.music_list %}{{ music_card(m, loop.index0) }}{% endfor %}
       </div>
     {% else %}
       {{ empty_state('music', text='วันนี้ยังไม่ได้แนบเพลง', action=(url_for('edit_entry', day=day), 'เพิ่มเพลง'), compact=True) }}
@@ -90,5 +90,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/entry_form.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/entry_detail.js') }}" defer></script>
 {% endblock %}

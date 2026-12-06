@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import json
 import secrets
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 from flask import (
     Flask, Response, abort, current_app, flash, g, has_request_context, jsonify, redirect,
@@ -12,6 +15,7 @@ from flask import (
 import ui_helpers as ui
 from config import Config, load_or_create_secret_key
 from moodtracker.models import Mood, MoodEntry, MoodTrackerError, MusicFactory, User
+from moodtracker.models.music import SpotifyMusic
 from moodtracker.repositories import SQLiteMoodRepository, SQLiteUserRepository
 from moodtracker.services import AuthService, Badge, BadgeBook, BadgeWatcher, MoodTrackerService
 
@@ -329,6 +333,23 @@ def register_routes(app: Flask) -> None:
         body = "﻿" + service().export_csv()
         return Response(body, mimetype="text/csv",
                         headers={"Content-Disposition": "attachment; filename=mood_entries.csv"})
+
+    @app.get("/api/spotify-metadata")
+    def spotify_metadata():
+        url = request.args.get("url", "")
+        try:
+            music = SpotifyMusic(url)
+        except ValueError:
+            return jsonify({}), 400
+        query = urlencode({"url": music.canonical_url})
+        try:
+            with urlopen(f"https://open.spotify.com/oembed?{query}", timeout=2) as response:
+                metadata = json.loads(response.read(65536))
+        except (OSError, ValueError):
+            return jsonify({}), 502
+        if not isinstance(metadata, dict):
+            return jsonify({}), 502
+        return jsonify(title=metadata.get("title"), thumbnail_url=metadata.get("thumbnail_url"))
 
     @app.get("/api/preview-music")
     def preview_music():

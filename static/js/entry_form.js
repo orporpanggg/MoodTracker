@@ -139,7 +139,6 @@
   function buildCard(data, title) {
     var card = document.createElement('div');
     card.className = 'music-card tape-host';
-    card.setAttribute('data-music', '');
     card.innerHTML =
       '<span class="tape tape--0" aria-hidden="true"></span>' +
       '<div class="music-card__inner">' +
@@ -150,19 +149,9 @@
       '<span class="chip chip--platform"></span>' +
       '</div></div>';
     card.querySelector('.music-card__player').innerHTML = data.embed_html;
-    card.classList.add('is-playing');
     card.querySelector('.music-card__title').textContent = title;
     card.querySelector('.music-card__meta').textContent = data.platform;
     card.querySelector('.chip--platform').textContent = data.platform;
     return card;
   }
-
-  document.querySelectorAll('[data-toggle-player]').forEach(function (btn) {
-    btn.addEventListener('click', function (event) {
-      var card = btn.closest('[data-music]');
-      if (!card || !card.querySelector('[data-player] iframe')) return;
-      event.preventDefault();
-      card.classList.toggle('is-playing');
-    });
-  });
 })();
