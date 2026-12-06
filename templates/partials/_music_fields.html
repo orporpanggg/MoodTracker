@@ -1,7 +1,8 @@
-{% from "partials/_macros.html" import icon %}
+{% from "partials/_macros.html" import icon, music_player %}
 {% from "partials/_doodles.html" import smudge %}
   <section class="music-section" id="music-section">
     <h2 class="section-label">เพลงประจำวัน<span class="desktop-only">นี้</span></h2>
+    <template data-music-player>{{ music_player() }}</template>
     {% set rows = namespace(visible=0) %}
     {% for i in range(music_slots) %}
       {% set url = form.music_urls[i] if i < form.music_urls|length else '' %}
@@ -21,6 +22,7 @@
         <label class="visually-hidden" for="music-title-{{ i }}">ชื่อเพลงที่ {{ i + 1 }}</label>
         <input id="music-title-{{ i }}" class="music-slot__title" type="text" name="music_title" value="{{ title }}"
                maxlength="120" placeholder="ชื่อเพลง · ศิลปิน (ไม่บังคับ)">
+        <div class="music-preview" data-preview-box hidden></div>
       </div>
     {% endfor %}
     <button type="button" class="btn btn--dashed" data-add-music hidden aria-describedby="music-count-note">

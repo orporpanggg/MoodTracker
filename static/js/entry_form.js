@@ -25,6 +25,7 @@
     var addBtn = form.querySelector('[data-add-music]');
     var addLabel = form.querySelector('[data-add-label]');
     var countEl = form.querySelector('[data-music-count]');
+    var playerTemplate = form.querySelector('[data-music-player]');
 
     function refresh() {
       var position = 0;
@@ -66,14 +67,70 @@
       var errorEl = slot.querySelector('[data-url-error]');
       var titleInput = slot.querySelector('.music-slot__title');
       var removeBtn = slot.querySelector('[data-remove-music]');
+      var previewBox = slot.querySelector('[data-preview-box]');
+      var previewTimer;
+      var previewRequest;
       removeBtn.hidden = false;
+
+      function setError(message) {
+        slot.classList.toggle('has-error', !!message);
+        errorEl.hidden = !message;
+        errorEl.querySelector('span').textContent = message || '';
+        if (message) {
+          input.setAttribute('aria-invalid', 'true');
+          input.setAttribute('aria-describedby', errorEl.id);
+        } else {
+          input.removeAttribute('aria-invalid');
+          input.removeAttribute('aria-describedby');
+        }
+      }
+
+      function clearPreview() {
+        window.clearTimeout(previewTimer);
+        if (previewRequest) previewRequest.abort();
+        previewBox.replaceChildren();
+        previewBox.hidden = true;
+      }
+
+      async function loadPreview(url) {
+        var request = new AbortController();
+        previewRequest = request;
+        try {
+          var response = await fetch('/api/preview-music?url=' + encodeURIComponent(url), {
+            signal: request.signal
+          });
+          var data = await response.json();
+          if (request.signal.aborted) return;
+          if (!response.ok) {
+            setError(data.error);
+            return;
+          }
+          var card = playerTemplate.content.cloneNode(true);
+          card.querySelector('.music-card__player').innerHTML = data.embed_html;
+          previewBox.appendChild(card);
+          previewBox.hidden = false;
+        } catch (error) {
+          if (!request.signal.aborted) setError('ตอนนี้โหลดตัวอย่างเพลงไม่ได้ ลองวางลิงก์ใหม่อีกครั้ง');
+        }
+      }
+
+      input.addEventListener('input', function () {
+        clearPreview();
+        setError('');
+        var url = input.value.trim();
+        if (url && input.validity.valid) {
+          previewTimer = window.setTimeout(function () { loadPreview(url); }, 300);
+        }
+      });
+
+      if (input.value.trim() && errorEl.hidden) loadPreview(input.value.trim());
+
       removeBtn.addEventListener('click', function () {
         var index = slots.indexOf(slot);
+        clearPreview();
+        setError('');
         input.value = titleInput.value = '';
-        input.removeAttribute('aria-invalid');
-        input.removeAttribute('aria-describedby');
-        errorEl.hidden = true;
-        slot.classList.remove('has-error', 'is-new');
+        slot.classList.remove('is-new');
         slot.classList.add('is-spare');
         addBtn.before(slot);
         slots.splice(index, 1);

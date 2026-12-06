@@ -108,6 +108,7 @@ def test_export_csv(client):
     ("https://open.spotify.com/intl-th/track/abc123?si=x", "Spotify"),
     ("https://youtu.be/dQw4w9WgXcQ", "YouTube"),
     ("https://music.youtube.com/watch?v=dQw4w9WgXcQ", "YouTube Music"),
+    ("https://music.apple.com/th/album/some-album/1440857781?i=1440857786", "Apple Music"),
     ("https://soundcloud.com/a/b", "SoundCloud"),
     ("https://example.com/song", "ลิงก์เพลง"),
 ])
@@ -121,6 +122,34 @@ def test_preview_music(client, url, platform):
 def test_preview_music_invalid(client):
     res = client.get("/api/preview-music", query_string={"url": "http://x.com"})
     assert res.status_code == 400 and "error" in res.get_json()
+
+
+@pytest.mark.parametrize("songs", [
+    [("https://open.spotify.com/track/abc123", "embed--spotify")],
+    [("https://youtu.be/dQw4w9WgXcQ", "embed--youtube"),
+     ("https://music.apple.com/th/album/some-album/1440857781?i=1440857786", "embed--apple")],
+    [("https://soundcloud.com/a/b", "embed--soundcloud"),
+     ("https://open.spotify.com/track/abc123", "embed--spotify"),
+     ("https://example.com/song", 'class="btn btn--secondary music-link" href="https://example.com/song"')],
+])
+def test_shared_music_player_frames(client, app, songs):
+    template_marker = "<template data-music-player>"
+    frame_marker = '<div class="music-card__inner music-card__frame tape-host">'
+    assert frame_marker in client.get("/").get_data(as_text=True).split(template_marker)[1].split("</template>")[0]
+
+    svc(app).update_entry(TODAY, Mood.HAPPY, music_urls=[url for url, _ in songs])
+    path = f"/entry/{TODAY.isoformat()}"
+    page = client.get(path).get_data(as_text=True)
+    saved_cards = page.split('<div class="music-list">')[1].split("</details>")
+    for card, (_, player_marker) in zip(saved_cards, songs, strict=False):
+        summary, frame = card.split("</summary>")
+        assert 'name="entry-music"' in summary
+        assert frame_marker in frame and player_marker in frame
+        assert "music-card__row" not in frame and "chip--platform" not in frame
+    assert len(saved_cards) == len(songs) + 1
+
+    edit_template = client.get(f"{path}/edit").get_data(as_text=True).split(template_marker)[1].split("</template>")[0]
+    assert frame_marker in edit_template and "music-card__row" not in edit_template
 
 
 def test_stats_with_data(client, app):
