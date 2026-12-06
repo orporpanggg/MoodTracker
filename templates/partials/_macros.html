@@ -71,7 +71,7 @@
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {%- endmacro %}
 
-{% macro empty_state(variant='month', text=None, action=None, title=None, compact=False) -%}
+{% macro empty_state(variant='month', text=None, action=None, title=None, compact=False, secondary=None) -%}
 {% from "partials/_doodles.html" import rest, staff %}
 {% set presets = {
   'month':   ('bored',   'ยังไม่มีหน้าไหนในเดือนนี้', (url_for('today_page'), 'เริ่มเขียนวันนี้')),
@@ -79,6 +79,8 @@
   'journal': ('calm',    'วันนี้ไม่ได้เขียนอะไรไว้', None),
   'missing': ('worried', 'หน้านี้หายไปจากสมุด', (url_for('today_page'), 'กลับไปหน้าวันนี้')),
   'future':  ('worried', 'หน้านี้ยังมาไม่ถึง', (url_for('today_page'), 'กลับไปหน้าวันนี้')),
+  'expired': ('worried', 'หน้านี้เปิดค้างไว้นานเกินไป', (url_for('today_page'), 'กลับไปหน้าวันนี้')),
+  'broken':  ('worried', 'มีบางอย่างผิดพลาด', (url_for('today_page'), 'กลับไปหน้าวันนี้')),
 } %}
 {% set p = presets.get(variant, presets['month']) %}
 {% set act = action if action is not none else p[2] %}
@@ -90,6 +92,8 @@
   </div>
   {% if title %}<h1 class="empty-state__title">{{ title }}</h1>{% endif %}
   <p class="empty-state__text">{{ text or p[1] }}</p>
+  {% if act and secondary %}<div class="empty-state__actions">{% endif %}
   {% if act %}<a class="btn {{ 'btn--secondary btn--sm' if compact else 'btn--primary' }}" href="{{ act[0] }}">{{ act[1] }}</a>{% endif %}
+  {% if act and secondary %}<a class="btn btn--secondary" href="{{ secondary[0] }}">{{ secondary[1] }}</a></div>{% endif %}
 </div>
 {%- endmacro %}

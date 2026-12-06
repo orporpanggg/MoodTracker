@@ -153,7 +153,9 @@ def _token(html: str) -> str:
 
 def test_post_without_token_is_rejected(csrf_app):
     c = csrf_app.test_client()
-    assert c.post("/login", data={"email": TEST_EMAIL, "password": TEST_PASSWORD}).status_code == 400
+    res = c.post("/login", data={"email": TEST_EMAIL, "password": TEST_PASSWORD})
+    assert res.status_code == 400
+    assert "เปิดค้างไว้นานเกินไป" in res.get_data(as_text=True)
     token = _token(c.get("/login").get_data(as_text=True))
     bad = {"email": TEST_EMAIL, "password": TEST_PASSWORD, "csrf_token": token + "x"}
     assert c.post("/login", data=bad).status_code == 400
