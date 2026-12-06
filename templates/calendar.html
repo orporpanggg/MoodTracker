@@ -14,7 +14,12 @@
         <span class="eyebrow">ปฏิทินอารมณ์<span class="mobile-only"> · {{ be_year }}</span></span>
         <h1>{{ month_th }}<span class="desktop-only"> {{ be_year }}</span></h1>
       </div>
-      <a class="round-btn round-btn--blush" href="{{ url_for('calendar_page', year=next_ym[0], month=next_ym[1]) }}" aria-label="เดือนถัดไป">{{ icon('next', 18) }}</a>
+      {% if not is_current %}<a class="cal-today-link" href="{{ url_for('calendar_page') }}">เดือนนี้</a>{% endif %}
+      {% if is_current %}
+        <span class="round-btn round-btn--blush is-disabled" aria-hidden="true">{{ icon('next', 18) }}</span>
+      {% else %}
+        <a class="round-btn round-btn--blush" href="{{ url_for('calendar_page', year=next_ym[0], month=next_ym[1]) }}" aria-label="เดือนถัดไป">{{ icon('next', 18) }}</a>
+      {% endif %}
     </div>
 
     <div class="cal-grid" aria-label="ปฏิทินอารมณ์ {{ month_th }} {{ be_year }}">
@@ -46,7 +51,7 @@
                 <span class="day__num">{{ cell.day }}</span>
               </a>
             {% else %}
-              <span class="day day--future" aria-label="{{ label }} · ยังมาไม่ถึง" aria-disabled="true"><span class="day__num">{{ cell.day }}</span></span>
+              <span class="day day--future"><span class="day__num">{{ cell.day }}</span><span class="visually-hidden"> {{ month_th }} · ยังมาไม่ถึง</span></span>
             {% endif %}
           {% endif %}
         {% endfor %}
@@ -63,7 +68,8 @@
   <aside class="two-col__side cal-side">
     <div class="cal-side__head mobile-only">
       <h2>หน้าที่เลือก</h2>
-      <span>บันทึก {{ cal.entry_count }}/{{ cal.elapsed_days() }} วัน · มีเพลง {{ stats.days_with_music() }} วัน</span>
+      <a class="cal-side__stats" href="{{ url_for('stats_page', year=cal.year, month=cal.month) }}" aria-label="ดูสถิติเดือนนี้ · บันทึก {{ cal.entry_count }}/{{ cal.elapsed_days() }} วัน · มีเพลง {{ stats.days_with_music() }} วัน">
+        บันทึก {{ cal.entry_count }}/{{ cal.elapsed_days() }} วัน · มีเพลง {{ stats.days_with_music() }} วัน{{ icon('next', 14) }}</a>
     </div>
 
     {% if cal.entry_count == 0 %}
