@@ -23,14 +23,13 @@
   document.querySelectorAll('[data-entry-form]').forEach(function (form) {
     var slots = Array.prototype.slice.call(form.querySelectorAll('[data-slot]'));
     var addBtn = form.querySelector('[data-add-music]');
-    var addLabel = form.querySelector('[data-add-label]');
     var countEl = form.querySelector('[data-music-count]');
     var playerTemplate = form.querySelector('[data-music-player]');
 
     function refresh() {
       var position = 0;
       slots.forEach(function (slot) {
-        var hidden = slot.classList.contains('is-spare');
+        var hidden = slot.hidden;
         var input = slot.querySelector('[data-url]');
         var title = slot.querySelector('.music-slot__title');
         input.disabled = title.disabled = hidden;
@@ -43,18 +42,14 @@
       if (countEl) countEl.textContent = position;
       if (!addBtn) return;
       addBtn.hidden = false;
-      var full = position === slots.length;
-      addBtn.disabled = full;
-      if (addLabel) addLabel.textContent = full ? 'เปิดครบ ' + slots.length + ' ช่องแล้ว (สูงสุด ' + slots.length + ' เพลง)' : 'เพิ่มเพลงอีก';
-      var countNote = addBtn.querySelector('.btn__count');
-      if (countNote) countNote.hidden = full;
+      addBtn.disabled = position >= slots.length;
     }
     if (addBtn) {
       addBtn.addEventListener('click', function () {
         if (addBtn.disabled) return;
-        var next = slots.find(function (s) { return s.classList.contains('is-spare'); });
+        var next = slots.find(function (slot) { return slot.hidden; });
         if (next) {
-          next.classList.remove('is-spare');
+          next.hidden = false;
           next.classList.add('is-new');
         }
         refresh();
@@ -131,13 +126,13 @@
         setError('');
         input.value = titleInput.value = '';
         slot.classList.remove('is-new');
-        slot.classList.add('is-spare');
-        addBtn.before(slot);
+        slot.hidden = true;
+        slot.parentElement.insertBefore(slot, addBtn.parentElement);
         slots.splice(index, 1);
         slots.push(slot);
         refresh();
         var next = slots[index];
-        if (next && !next.classList.contains('is-spare')) {
+        if (next && !next.hidden) {
           next.querySelector('[data-url]').focus();
         } else {
           addBtn.focus();

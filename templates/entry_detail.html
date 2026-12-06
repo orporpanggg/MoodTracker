@@ -67,27 +67,14 @@
     <div class="songs-heading">
       {% set song_count = entry.music_list|length %}
       <h2 id="songs-title" class="songs-title">เพลงของวันนี้ <span class="songs-count">({{ song_count }}/{{ MAX_MUSIC }})</span></h2>
-      {% if song_count >= MAX_MUSIC %}
-        <span class="songs-count">แนบเพลงครบแล้ว</span>
-      {% endif %}
     </div>
     {% if entry.has_music() %}
       <div class="music-list">
         {% for m in entry.music_list %}{{ music_card(m, loop.index0) }}{% endfor %}
       </div>
+    {% else %}
+      <p class="songs-empty">ยังไม่มีเพลงสำหรับวันนี้</p>
     {% endif %}
-    {% if song_count < MAX_MUSIC %}
-      <form class="entry-music-form" method="post" action="{{ url_for('entry_detail', day=day) }}" novalidate data-entry-form>
-        {{ csrf_field() }}
-        {% set inline_music = true %}
-        {% set music_slots = MAX_MUSIC - song_count %}
-        {% include "partials/_music_fields.html" %}
-        <button class="btn btn--primary" type="submit" data-submit>บันทึกเพลง</button>
-      </form>
-    {% endif %}
-    {% for key, message in errors.items() if not key.startswith('music_url-') or song_count >= MAX_MUSIC %}
-      <p class="field-error" role="alert">{{ message }}</p>
-    {% endfor %}
 
     <nav class="day-nav" aria-label="วันก่อนหน้าและถัดไป">
       {% if prev_entry %}
@@ -106,6 +93,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/entry_form.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/entry_detail.js') }}" defer></script>
 {% endblock %}

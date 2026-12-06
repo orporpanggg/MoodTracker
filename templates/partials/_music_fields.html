@@ -1,32 +1,36 @@
 {% from "partials/_macros.html" import icon, music_player %}
 {% from "partials/_doodles.html" import smudge %}
   <section class="music-section" id="music-section">
-    <h2 class="section-label">เพลงประจำวัน<span class="desktop-only">นี้</span></h2>
+    <h2 class="section-label">เพลงประจำวันนี้</h2>
     <template data-music-player>{{ music_player() }}</template>
     {% set rows = namespace(visible=0) %}
-    {% for i in range(music_slots) %}
+    {% for i in range(MAX_MUSIC) %}
       {% set url = form.music_urls[i] if i < form.music_urls|length else '' %}
       {% set title = form.music_titles[i] if i < form.music_titles|length else '' %}
       {% set err_key = 'music_url-' ~ i %}
-      {% set spare = i > 0 and not url %}
+      {% set spare = not (url or title or errors.get(err_key)) %}
       {% if not spare %}{% set rows.visible = rows.visible + 1 %}{% endif %}
-      <div class="music-slot{% if spare %} is-spare{% endif %}{% if errors.get(err_key) %} has-error{% endif %}" data-slot>
+      <div class="music-slot{% if errors.get(err_key) %} has-error{% endif %}" data-slot {% if spare %}hidden{% endif %}>
         <div class="music-slot__inputs">
           <label class="visually-hidden" for="music-url-{{ i }}">ลิงก์เพลงที่ {{ i + 1 }}</label>
           <input id="music-url-{{ i }}" type="url" name="music_url" value="{{ url }}" inputmode="url"
-                 placeholder="วางลิงก์ Spotify, YouTube, Apple Music หรือ SoundCloud" data-url
+                 placeholder="วางลิงก์ Spotify, YouTube, Apple Music หรือ SoundCloud" data-url {% if spare %}disabled{% endif %}
                  {% if errors.get(err_key) %}aria-describedby="err-{{ err_key }}" aria-invalid="true"{% endif %}>
           <button type="button" class="btn btn--danger btn--sm music-slot__remove" data-remove-music hidden>{{ icon('trash', 16) }}ลบ</button>
         </div>
         <p class="field-error" id="err-{{ err_key }}" data-url-error {% if not errors.get(err_key) %}hidden{% endif %}>{{ smudge(18) }}<span>{{ errors.get(err_key, '') }}</span></p>
         <label class="visually-hidden" for="music-title-{{ i }}">ชื่อเพลงที่ {{ i + 1 }}</label>
         <input id="music-title-{{ i }}" class="music-slot__title" type="text" name="music_title" value="{{ title }}"
-               maxlength="120" placeholder="ชื่อเพลง · ศิลปิน (ไม่บังคับ)">
+               maxlength="120" placeholder="ชื่อเพลง · ศิลปิน (ไม่บังคับ)" {% if spare %}disabled{% endif %}>
         <div class="music-preview" data-preview-box hidden></div>
       </div>
     {% endfor %}
-    <button type="button" class="btn btn--dashed" data-add-music hidden aria-describedby="music-count-note">
-      {{ icon('plus', 16) }}<span data-add-label>เพิ่มเพลงอีก</span>
-      <span class="btn__count" id="music-count-note">(<span data-music-count>{{ rows.visible }}</span>/{{ music_slots }})</span>
-    </button>
+    <div class="music-section__actions">
+      <button type="button" class="btn btn--dashed" data-add-music hidden {% if rows.visible >= MAX_MUSIC %}disabled{% endif %}>
+        {{ icon('plus', 16) }}เพิ่มเพลง
+      </button>
+      <span class="songs-count" aria-live="polite" aria-atomic="true">
+        <span class="visually-hidden">จำนวนเพลง </span><span data-music-count>{{ rows.visible }}</span>/{{ MAX_MUSIC }}
+      </span>
+    </div>
   </section>

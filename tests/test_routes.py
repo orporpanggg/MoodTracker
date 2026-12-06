@@ -152,6 +152,43 @@ def test_shared_music_player_frames(client, app, songs):
     assert frame_marker in edit_template and "music-card__row" not in edit_template
 
 
+@pytest.mark.parametrize("count", range(4))
+def test_entry_detail_only_displays_saved_music(client, app, count):
+    urls = [f"https://youtu.be/track{index}" for index in range(count)]
+    svc(app).update_entry(TODAY, Mood.HAPPY, music_urls=urls)
+    path = f"/entry/{TODAY.isoformat()}"
+    page = client.get(path).get_data(as_text=True)
+    assert f"({count}/3)" in page
+    assert page.count('name="entry-music"') == count
+    assert ("ยังไม่มีเพลงสำหรับวันนี้" in page) == (count == 0)
+    for marker in ('name="music_url"', "data-add-music", "บันทึกเพลง", "เพลงประจำวันนี้"):
+        assert marker not in page
+    assert client.post(path, data={"music_url": "https://example.com/song"}).status_code == 405
+    assert [song.url for song in svc(app).get_entry(TODAY).music_list] == urls
+
+
+def test_edit_music_can_replace_and_remove_saved_songs(client, app):
+    path = f"/entry/{TODAY.isoformat()}"
+    old, keep, added = "https://youtu.be/old", "https://soundcloud.com/a/b", "https://example.com/song"
+    svc(app).update_entry(TODAY, Mood.HAPPY, "journal", [old, keep], ["Old", "Keep"])
+    edit_page = client.get(f"{path}/edit").get_data(as_text=True)
+    assert "ยกเลิกการแก้ไข" in edit_page
+    assert edit_page.count("data-slot hidden") == 1
+    assert "data-music-count>2</span>/3" in edit_page
+    assert 'value="Keep"' in edit_page
+
+    response = client.post(f"{path}/edit", data={
+        "mood": "HAPPY", "journal": "journal", "music_url": [keep, added],
+        "music_title": ["Edited", "New"],
+    })
+    assert response.status_code == 302 and response.headers["Location"] == path
+    preview = client.get(path).get_data(as_text=True)
+    assert "Edited" in preview and "New" in preview
+    assert [(song.url, song.title) for song in svc(app).get_entry(TODAY).music_list] == [
+        (keep, "Edited"), (added, "New"),
+    ]
+
+
 def test_stats_with_data(client, app):
     for i, mood in enumerate([Mood.HAPPY, Mood.SAD, Mood.SAD]):
         svc(app).update_entry(TODAY - timedelta(days=i), mood, music_urls=["https://youtu.be/v%d" % i])
