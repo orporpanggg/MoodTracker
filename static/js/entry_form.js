@@ -66,14 +66,68 @@
       var errorEl = slot.querySelector('[data-url-error]');
       var titleInput = slot.querySelector('.music-slot__title');
       var removeBtn = slot.querySelector('[data-remove-music]');
+      var previewBox = slot.querySelector('[data-preview-box]');
+      var previewTimer;
+      var previewRequest;
       removeBtn.hidden = false;
+
+      function setError(message) {
+        slot.classList.toggle('has-error', !!message);
+        errorEl.hidden = !message;
+        errorEl.querySelector('span').textContent = message || '';
+        if (message) {
+          input.setAttribute('aria-invalid', 'true');
+          input.setAttribute('aria-describedby', errorEl.id);
+        } else {
+          input.removeAttribute('aria-invalid');
+          input.removeAttribute('aria-describedby');
+        }
+      }
+
+      function clearPreview() {
+        window.clearTimeout(previewTimer);
+        if (previewRequest) previewRequest.abort();
+        previewBox.replaceChildren();
+        previewBox.hidden = true;
+      }
+
+      async function loadPreview(url) {
+        var request = new AbortController();
+        previewRequest = request;
+        try {
+          var response = await fetch('/api/preview-music?url=' + encodeURIComponent(url), {
+            signal: request.signal
+          });
+          var data = await response.json();
+          if (request.signal.aborted) return;
+          if (!response.ok) {
+            setError(data.error);
+            return;
+          }
+          previewBox.appendChild(buildCard(data, titleInput.value.trim() || data.display));
+          previewBox.hidden = false;
+        } catch (error) {
+          if (!request.signal.aborted) setError('ตอนนี้โหลดตัวอย่างเพลงไม่ได้ ลองวางลิงก์ใหม่อีกครั้ง');
+        }
+      }
+
+      input.addEventListener('input', function () {
+        clearPreview();
+        setError('');
+        var url = input.value.trim();
+        if (url && input.validity.valid) {
+          previewTimer = window.setTimeout(function () { loadPreview(url); }, 300);
+        }
+      });
+
+      if (input.value.trim() && errorEl.hidden) loadPreview(input.value.trim());
+
       removeBtn.addEventListener('click', function () {
         var index = slots.indexOf(slot);
+        clearPreview();
+        setError('');
         input.value = titleInput.value = '';
-        input.removeAttribute('aria-invalid');
-        input.removeAttribute('aria-describedby');
-        errorEl.hidden = true;
-        slot.classList.remove('has-error', 'is-new');
+        slot.classList.remove('is-new');
         slot.classList.add('is-spare');
         addBtn.before(slot);
         slots.splice(index, 1);
@@ -102,4 +156,23 @@
       submit.removeAttribute('aria-label');
     });
   });
+
+  function buildCard(data, title) {
+    var card = document.createElement('div');
+    card.className = 'music-card tape-host';
+    card.innerHTML =
+      '<span class="tape tape--0" aria-hidden="true"></span>' +
+      '<div class="music-card__inner">' +
+      '<div class="music-card__player"></div>' +
+      '<div class="music-card__row">' +
+      '<span class="music-card__icon"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>' +
+      '<span class="music-card__text"><span class="music-card__title"></span><span class="music-card__meta"></span></span>' +
+      '<span class="chip chip--platform"></span>' +
+      '</div></div>';
+    card.querySelector('.music-card__player').innerHTML = data.embed_html;
+    card.querySelector('.music-card__title').textContent = title;
+    card.querySelector('.music-card__meta').textContent = data.platform;
+    card.querySelector('.chip--platform').textContent = data.platform;
+    return card;
+  }
 })();

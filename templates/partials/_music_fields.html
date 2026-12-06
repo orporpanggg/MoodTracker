@@ -21,6 +21,7 @@
         <label class="visually-hidden" for="music-title-{{ i }}">ชื่อเพลงที่ {{ i + 1 }}</label>
         <input id="music-title-{{ i }}" class="music-slot__title" type="text" name="music_title" value="{{ title }}"
                maxlength="120" placeholder="ชื่อเพลง · ศิลปิน (ไม่บังคับ)">
+        <div class="music-preview" data-preview-box hidden></div>
       </div>
     {% endfor %}
     <button type="button" class="btn btn--dashed" data-add-music hidden aria-describedby="music-count-note">
