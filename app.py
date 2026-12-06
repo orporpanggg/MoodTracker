@@ -13,7 +13,9 @@ import ui_helpers as ui
 from config import Config, load_or_create_secret_key
 from moodtracker.models import Mood, MoodEntry, MoodTrackerError, MusicFactory, User
 from moodtracker.repositories import SQLiteMoodRepository, SQLiteUserRepository
-from moodtracker.services import AuthService, Badge, BadgeBook, BadgeWatcher, MoodTrackerService
+from moodtracker.services import (
+    AuthService, Badge, BadgeBook, BadgeWatcher, MonthlyBadge, MoodTrackerService,
+)
 
 PUBLIC_ENDPOINTS = {"login", "register", "static"}
 
@@ -63,7 +65,7 @@ def _flash_new_badges(badges: list[Badge]) -> None:
     if not has_request_context():
         return
     for badge in badges:
-        flash(badge.title_th, "badge")
+        flash(badge.key, "badge")
 
 
 def register_template_helpers(app: Flask) -> None:
@@ -82,7 +84,18 @@ def register_template_helpers(app: Flask) -> None:
             "today": service().today() if g.get("user") else date.today(),
             "current_user": g.get("user"),
             "csrf_token": csrf_token,
+            "sticker_popup": sticker_popup,
         }
+
+
+def sticker_popup(key: str) -> dict | None:
+    badge = badge_book().find(key)
+    if badge is None:
+        return None
+    mood = None
+    if isinstance(badge, MonthlyBadge) and g.get("user"):
+        mood = badge.top_mood(service().get_overall_statistics())
+    return {"badge": badge, "mood": mood}
 
 
 def csrf_token() -> str:
@@ -156,13 +169,13 @@ def register_auth(app: Flask) -> None:
         except MoodTrackerError as exc:
             return _auth_page("register", email, _form_errors(exc))
         _start_session(user)
-        flash("สร้างสมุดแล้ว")
+        flash("สมัครสมาชิกแล้ว")
         return redirect(_safe_next())
 
     @app.post("/logout")
     def logout():
         session.clear()
-        flash("ปิดสมุดแล้ว")
+        flash("ออกจากระบบแล้ว")
         return redirect(url_for("login"))
 
 
@@ -209,8 +222,10 @@ def _form_from_entry(entry: MoodEntry | None) -> dict:
 
 def _sidebar_context() -> dict:
     svc = service()
+    entries = svc.all_entries()
     return {"streak": svc.current_streak(), "recent": svc.recent_days(7),
-            "stickers": badge_book().board(svc.all_entries())}
+            "stickers": badge_book().board(entries),
+            "monthly": badge_book().monthly(entries, svc.today())}
 
 
 def register_routes(app: Flask) -> None:
@@ -318,6 +333,17 @@ def register_routes(app: Flask) -> None:
                         "labels": {m.name: m.label_th for m in Mood}},
             month_options=_month_options(svc.today()),
             prev_ym=cal.previous_month(), next_ym=cal.next_month(),
+        )
+
+    @app.get("/profile")
+    def profile_page():
+        svc = service()
+        stats = svc.get_overall_statistics()
+        top = stats.most_frequent_mood()
+        return render_template(
+            "profile.html", active="profile", stats=stats, top=top,
+            top_count=stats.distribution().get(top, 0) if top else 0,
+            sticker_count=len(badge_book().earned(stats.entries)),
         )
 
     @app.get("/about")

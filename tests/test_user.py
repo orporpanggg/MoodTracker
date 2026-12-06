@@ -125,3 +125,11 @@ def test_login_fails_with_one_message(auth, email, password):
     with pytest.raises(WrongCredentialsError) as info:
         auth.login(email, password)
     assert info.value.message_th == "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
+
+
+def test_joined_on_is_kept_by_both_repositories(tmp_path):
+    from datetime import date
+    for users in (InMemoryUserRepository(), SQLiteUserRepository(tmp_path / "u.db")):
+        users.add(User("j@b.co", "hash", joined_on=date(2026, 9, 8)))
+        assert users.find_by_id(1).joined_on == date(2026, 9, 8)
+    assert User("k@b.co", "hash").joined_on == date.today()

@@ -135,9 +135,9 @@ def test_stats_with_data(client, app):
     assert 'class="top-mood"' in page and 'id="daily-chart"' in page
     assert page.count('<div class="num-card">') == 2
     assert "สัดส่วนอารมณ์" not in page and "วันที่บันทึก" not in page
-    assert "/static/css/style.css?v=2" in page
+    assert "/static/css/style.css?v=5" in page
     assert "/static/js/stats.js?v=2" in page
-    assert client.get("/static/css/style.css?v=2").status_code == 200
+    assert client.get("/static/css/style.css?v=5").status_code == 200
     chart_script = client.get("/static/js/stats.js?v=2").get_data(as_text=True)
     assert "dailyValueLabels" in chart_script and "ctx.fillText(label" in chart_script
 
@@ -193,7 +193,7 @@ def test_duplicate_link_error_sits_on_second_slot(client):
 def test_first_save_shows_new_sticker_toast(client):
     client.post("/entry", data={"mood": "HAPPY"})
     page = client.get(f"/entry/{TODAY.isoformat()}").get_data(as_text=True)
-    assert "ได้สติกเกอร์ใหม่" in page and "หน้าแรก" in page
+    assert "ได้สติกเกอร์ใหม่" in page and "หน้าแรก" in page and "data-sticker-pop" in page
     client.post("/entry", data={"mood": "CALM"})
     assert "ได้สติกเกอร์ใหม่" not in client.get(f"/entry/{TODAY.isoformat()}").get_data(as_text=True)
 
@@ -203,3 +203,8 @@ def test_today_shows_sticker_board(client):
     assert "สมุดสติกเกอร์" in page and "ได้แล้ว 0/6" in page
     client.post("/entry", data={"mood": "HAPPY"})
     assert "ได้แล้ว 1/6" in client.get("/").get_data(as_text=True)
+
+
+def test_today_page_shows_monthly_row(client):
+    page = client.get("/").get_data(as_text=True)
+    assert "ประจำเดือน" in page and "0/20" in page

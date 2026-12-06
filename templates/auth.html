@@ -1,66 +1,63 @@
 {% extends "base.html" %}
-{% from "partials/_macros.html" import icon, logo, wordmark, field_error, csrf_field with context %}
-{% from "partials/_doodles.html" import staff, pencil, smudge %}
+{% from "partials/_macros.html" import icon, logo, vinyl, field_error, csrf_field with context %}
 {% set is_login = mode == 'login' %}
-{% block title %}{{ 'เข้าสู่ระบบ' if is_login else 'สร้างสมุดใหม่' }}{% endblock %}
+{% block title %}{{ 'เข้าสู่ระบบ' if is_login else 'สมัครสมาชิก' }}{% endblock %}
 
 {% block content %}
-<div class="auth">
-  <div class="auth__label">
-    <span class="auth__lockup">{{ logo(56) }}{{ wordmark('wordmark--lg') }}</span>
-    <span class="auth__kind">ทุกอารมณ์มีเพลงของมัน</span>
+<div class="player-auth">
+  <div class="player-auth__brand">
+    {% call vinyl(112, 'player-auth__vinyl', spin=True) %}{{ logo(30) }}{% endcall %}
+    <p class="player-auth__name">Mood Tracker</p>
+    <p class="player-auth__tagline">ทุกอารมณ์มีเพลงของมัน</p>
   </div>
-  {{ staff('auth__staff') }}
 
-  <div class="auth-card tape-host">
-    <span class="tape" aria-hidden="true"></span>
-    <h1 class="auth-card__title">{{ 'เปิดสมุดของคุณ' if is_login else 'เริ่มเล่มใหม่กัน' }}</h1>
-    <p class="muted auth-card__sub">{{ 'กรอกอีเมลกับรหัสผ่านที่ใช้ตอนสร้างสมุด' if is_login else 'ใช้อีเมลกับรหัสผ่านเพื่อเปิดสมุดเล่มนี้ครั้งหน้า' }}</p>
+  <section class="player-card" aria-labelledby="auth-title">
+    <h1 id="auth-title" class="player-card__title">{{ 'ยินดีต้อนรับกลับมา' if is_login else 'สร้างบัญชีใหม่' }}</h1>
+    <p class="player-card__sub">{{ 'เข้าสู่ระบบเพื่อบันทึกอารมณ์วันนี้' if is_login else 'เริ่มเก็บอารมณ์และเพลงของคุณ' }}</p>
 
-    <form class="auth-form" method="post" action="{{ url_for('login' if is_login else 'register') }}" novalidate>
+    <form class="player-form" method="post" action="{{ url_for('login' if is_login else 'register') }}" novalidate>
       {{ csrf_field() }}
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 
       {% if errors.get('form') %}
-        <div class="form-errors" role="alert">{{ smudge(22) }}<p>{{ errors.form }}</p></div>
+        <p class="player-form__alert" role="alert">{{ errors.form }}</p>
       {% endif %}
 
-      <div class="auth-field{% if errors.email %} has-error{% endif %}">
+      <div class="player-field{% if errors.email %} has-error{% endif %}">
         <label for="email">อีเมล</label>
         <input id="email" name="email" type="email" value="{{ email }}" autocomplete="{{ 'username' if is_login else 'email' }}"
-               inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="254"
-               {% if errors.email %}aria-invalid="true" aria-describedby="err-email"{% elif not is_login %}aria-describedby="email-help"{% endif %}
+               inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="254" placeholder="you@example.com"
+               {% if errors.email %}aria-invalid="true" aria-describedby="err-email"{% endif %}
                {% if errors.email or not email %}autofocus{% endif %}>
-        {% if errors.email %}{{ field_error(errors, 'email') }}
-        {% elif not is_login %}<p class="auth-field__help" id="email-help">ใช้เข้าสู่ระบบครั้งหน้า ไม่มีการส่งเมล</p>{% endif %}
+        {% if errors.email %}{{ field_error(errors, 'email') }}{% endif %}
       </div>
 
-      <div class="auth-field{% if errors.password %} has-error{% endif %}">
+      <div class="player-field{% if errors.password %} has-error{% endif %}">
         <label for="password">รหัสผ่าน</label>
-        <div class="auth-field__pw">
+        <div class="player-field__pw">
           <input id="password" name="password" type="password" required
                  autocomplete="{{ 'current-password' if is_login else 'new-password' }}"
                  {% if not is_login %}minlength="8"{% endif %} maxlength="128"
                  {% if errors.password %}aria-invalid="true" aria-describedby="err-password"{% elif not is_login %}aria-describedby="pw-help"{% endif %}
                  {% if email and not errors.email %}autofocus{% endif %}>
-          <button type="button" class="auth-field__eye" data-pw-toggle aria-controls="password" aria-pressed="false" aria-label="แสดงรหัสผ่าน" hidden>
+          <button type="button" class="player-field__eye" data-pw-toggle aria-controls="password" aria-pressed="false" aria-label="แสดงรหัสผ่าน" hidden>
             <span data-eye-show>{{ icon('eye', 20) }}</span><span data-eye-hide hidden>{{ icon('eye-off', 20) }}</span>
           </button>
         </div>
         {% if errors.password %}{{ field_error(errors, 'password') }}
-        {% elif not is_login %}<p class="auth-field__help" id="pw-help">อย่างน้อย 8 ตัว</p>{% endif %}
+        {% elif not is_login %}<p class="player-field__help" id="pw-help">อย่างน้อย 8 ตัวอักษร</p>{% endif %}
       </div>
 
-      <button type="submit" class="btn btn--primary btn--hand auth-form__submit">
-        {{ pencil(20) }}{{ 'เปิดสมุด' if is_login else 'สร้างสมุด' }}
+      <button type="submit" class="player-btn">
+        {{ icon('play', 14) }}{{ 'เข้าสู่ระบบ' if is_login else 'สมัครสมาชิก' }}
       </button>
     </form>
+  </section>
 
-    <p class="auth-card__switch">
-      {% if is_login %}ยังไม่มีสมุด? <a href="{{ url_for('register', next=next or None) }}">สร้างเล่มใหม่</a>
-      {% else %}มีสมุดอยู่แล้ว? <a href="{{ url_for('login', next=next or None) }}">เข้าสู่ระบบ</a>{% endif %}
-    </p>
-  </div>
+  <p class="player-auth__switch">
+    {% if is_login %}ยังไม่มีบัญชี? <a href="{{ url_for('register', next=next or None) }}">สมัครสมาชิก</a>
+    {% else %}มีบัญชีแล้ว? <a href="{{ url_for('login', next=next or None) }}">เข้าสู่ระบบ</a>{% endif %}
+  </p>
 </div>
 {% endblock %}
 
