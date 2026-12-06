@@ -135,9 +135,9 @@ def test_stats_with_data(client, app):
     assert 'class="top-mood"' in page and 'id="daily-chart"' in page
     assert page.count('<div class="num-card">') == 2
     assert "สัดส่วนอารมณ์" not in page and "วันที่บันทึก" not in page
-    assert "/static/css/style.css?v=7" in page
+    assert "/static/css/style.css?v=8" in page
     assert "/static/js/stats.js?v=2" in page
-    assert client.get("/static/css/style.css?v=7").status_code == 200
+    assert client.get("/static/css/style.css?v=8").status_code == 200
     chart_script = client.get("/static/js/stats.js?v=2").get_data(as_text=True)
     assert "dailyValueLabels" in chart_script and "ctx.fillText(label" in chart_script
 
