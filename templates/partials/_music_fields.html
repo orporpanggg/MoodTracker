@@ -2,12 +2,14 @@
 {% from "partials/_doodles.html" import smudge %}
   <section class="music-section" id="music-section">
     <h2 class="section-label">เพลงประจำวัน<span class="desktop-only">นี้</span></h2>
-    {% set filled = form.music_urls|select|list|length %}
+    {% set rows = namespace(visible=0) %}
     {% for i in range(music_slots) %}
       {% set url = form.music_urls[i] if i < form.music_urls|length else '' %}
       {% set title = form.music_titles[i] if i < form.music_titles|length else '' %}
       {% set err_key = 'music_url-' ~ i %}
-      <div class="music-slot{% if i > 0 and not url %} is-spare{% endif %}{% if errors.get(err_key) %} has-error{% endif %}" data-slot>
+      {% set spare = i > 0 and not url %}
+      {% if not spare %}{% set rows.visible = rows.visible + 1 %}{% endif %}
+      <div class="music-slot{% if spare %} is-spare{% endif %}{% if errors.get(err_key) %} has-error{% endif %}" data-slot>
         <div class="music-slot__inputs">
           <label class="visually-hidden" for="music-url-{{ i }}">ลิงก์เพลงที่ {{ i + 1 }}</label>
           <input id="music-url-{{ i }}" type="url" name="music_url" value="{{ url }}" inputmode="url"
@@ -23,6 +25,6 @@
     {% endfor %}
     <button type="button" class="btn btn--dashed" data-add-music hidden aria-describedby="music-count-note">
       {{ icon('plus', 16) }}<span data-add-label>เพิ่มเพลงอีก</span>
-      <span class="btn__count" id="music-count-note">(<span data-music-count>{{ filled }}</span>/{{ music_slots }})</span>
+      <span class="btn__count" id="music-count-note">(<span data-music-count>{{ rows.visible }}</span>/{{ music_slots }})</span>
     </button>
   </section>

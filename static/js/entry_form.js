@@ -26,11 +26,7 @@
     var addLabel = form.querySelector('[data-add-label]');
     var countEl = form.querySelector('[data-music-count]');
 
-    function filledCount() {
-      return slots.filter(function (s) { return s.querySelector('[data-url]').value.trim(); }).length;
-    }
     function refresh() {
-      var spare = slots.filter(function (s) { return s.classList.contains('is-spare'); });
       var position = 0;
       slots.forEach(function (slot) {
         var hidden = slot.classList.contains('is-spare');
@@ -43,18 +39,18 @@
         title.labels[0].textContent = 'ชื่อเพลงที่ ' + position;
         slot.querySelector('[data-remove-music]').setAttribute('aria-label', 'ลบเพลงที่ ' + position);
       });
-      if (countEl) countEl.textContent = filledCount();
+      if (countEl) countEl.textContent = position;
       if (!addBtn) return;
       addBtn.hidden = false;
-      var full = spare.length === 0;
-      addBtn.setAttribute('aria-disabled', full ? 'true' : 'false');
+      var full = position === slots.length;
+      addBtn.disabled = full;
       if (addLabel) addLabel.textContent = full ? 'เปิดครบ ' + slots.length + ' ช่องแล้ว (สูงสุด ' + slots.length + ' เพลง)' : 'เพิ่มเพลงอีก';
       var countNote = addBtn.querySelector('.btn__count');
       if (countNote) countNote.hidden = full;
     }
     if (addBtn) {
       addBtn.addEventListener('click', function () {
-        if (addBtn.getAttribute('aria-disabled') === 'true') return;
+        if (addBtn.disabled) return;
         var next = slots.find(function (s) { return s.classList.contains('is-spare'); });
         if (next) {
           next.classList.remove('is-spare');
@@ -71,7 +67,6 @@
       var titleInput = slot.querySelector('.music-slot__title');
       var removeBtn = slot.querySelector('[data-remove-music]');
       removeBtn.hidden = false;
-      input.addEventListener('input', refresh);
       removeBtn.addEventListener('click', function () {
         var index = slots.indexOf(slot);
         input.value = titleInput.value = '';
