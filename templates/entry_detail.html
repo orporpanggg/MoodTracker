@@ -64,13 +64,21 @@
   </article>
 
   <section class="spread__right" aria-labelledby="songs-title">
-    <h2 id="songs-title" class="songs-title">เพลงของวันนี้{% if entry.has_music() %}<span class="desktop-only"> ({{ entry.music_list|length }})</span>{% endif %}</h2>
+    <div class="songs-heading">
+      {% set song_count = entry.music_list|length %}
+      <h2 id="songs-title" class="songs-title">เพลงของวันนี้ <span class="songs-count">({{ song_count }}/{{ MAX_MUSIC }})</span></h2>
+      {% if song_count < MAX_MUSIC %}
+        <a class="btn btn--secondary" href="{{ url_for('edit_entry', day=day, _anchor='music-section') }}">{{ icon('plus', 16) }}เพิ่มเพลง</a>
+      {% else %}
+        <span class="songs-count">แนบเพลงครบแล้ว</span>
+      {% endif %}
+    </div>
     {% if entry.has_music() %}
       <div class="music-list">
         {% for m in entry.music_list %}{{ music_card(m, loop.index0) }}{% endfor %}
       </div>
     {% else %}
-      {{ empty_state('music', text='วันนี้ยังไม่ได้แนบเพลง', action=(url_for('edit_entry', day=day), 'เพิ่มเพลง'), compact=True) }}
+      {{ empty_state('music', text='วันนี้ยังไม่ได้แนบเพลง', compact=True) }}
     {% endif %}
 
     <nav class="day-nav" aria-label="วันก่อนหน้าและถัดไป">

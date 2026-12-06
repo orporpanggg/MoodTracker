@@ -687,7 +687,9 @@ button, a, label, select { touch-action: manipulation; }
 .entry-hero__mood { font-size: var(--fs-2xl); }
 .journal-view { background: var(--card); border: 1px solid var(--rule); border-radius: var(--r-sketch); padding: 14px var(--s-4) var(--s-3); }
 .ruled--view { min-height: 120px; }
+.songs-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2); }
 .songs-title { font-size: var(--fs-lg); }
+.songs-count { font-size: var(--fs-sm); color: var(--muted); }
 .day-nav {
   display: flex; justify-content: space-between; gap: var(--s-3); border-top: 1.5px dashed var(--rule); padding-top: 18px;
 }
@@ -725,7 +727,8 @@ button, a, label, select { touch-action: manipulation; }
   .ruled--view { min-height: 216px; }
   .entry-actions { display: flex; gap: var(--s-3); flex-wrap: wrap; margin-top: auto; }
   .entry-actions .btn { min-height: 46px; padding: 0 22px; }
-  .songs-title { font-size: var(--fs-xl); padding-top: 52px; }
+  .songs-heading { padding-top: 52px; }
+  .songs-title { font-size: var(--fs-xl); }
   .day-nav { margin-top: auto; }
 }
 
