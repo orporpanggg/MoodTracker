@@ -12,7 +12,25 @@
   }
   closeBtn.hidden = false;
   closeBtn.addEventListener('click', close);
-  timer = setTimeout(close, flash.querySelector('.flash__badge') ? 6000 : 4000);
+  timer = setTimeout(close, 4000);
   flash.addEventListener('mouseenter', function () { clearTimeout(timer); });
   flash.addEventListener('focusin', function () { clearTimeout(timer); });
+})();
+
+(function () {
+  'use strict';
+  var pop = document.querySelector('[data-sticker-pop]');
+  if (!pop) return;
+  if (typeof pop.showModal === 'function') {
+    pop.showModal();
+  } else {
+    pop.setAttribute('open', '');
+    pop.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      pop.removeAttribute('open');
+    });
+  }
+  pop.addEventListener('click', function (e) {
+    if (e.target === pop && pop.close) pop.close();
+  });
 })();

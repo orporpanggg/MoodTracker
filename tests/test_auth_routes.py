@@ -40,18 +40,18 @@ def test_static_and_404_without_login(anon_client):
 
 def test_login_page_has_no_nav(anon_client):
     html = anon_client.get("/login").get_data(as_text=True)
-    assert "เปิดสมุดของคุณ" in html
+    assert "ยินดีต้อนรับกลับมา" in html
     assert 'autocomplete="current-password"' in html
     assert "mobile-nav" not in html and "ออกจากระบบ" not in html
     html = anon_client.get("/register").get_data(as_text=True)
-    assert "เริ่มเล่มใหม่กัน" in html and 'autocomplete="new-password"' in html
-    assert "ไม่มีการส่งเมล" in html
+    assert "สร้างบัญชีใหม่" in html and 'autocomplete="new-password"' in html
+    assert "อย่างน้อย 8 ตัวอักษร" in html
 
 
 def test_login_then_logout(anon_client):
     res = anon_client.post("/login", data={"email": TEST_EMAIL, "password": TEST_PASSWORD})
     assert res.status_code == 302 and res.headers["Location"] == "/"
-    html = anon_client.get("/").get_data(as_text=True)
+    html = anon_client.get("/profile").get_data(as_text=True)
     assert TEST_EMAIL in html and "ออกจากระบบ" in html
     res = anon_client.post("/logout")
     assert res.headers["Location"] == "/login"
@@ -105,13 +105,14 @@ def test_register_logs_in_with_empty_notebook(app, client, anon_client):
     res = anon_client.post("/register", data={"email": "new@example.com", "password": "brand-new-1"})
     assert res.status_code == 302 and res.headers["Location"] == "/"
     html = anon_client.get("/").get_data(as_text=True)
-    assert "new@example.com" in html and "สร้างสมุดแล้ว" in html
+    assert "สมัครสมาชิกแล้ว" in html
+    assert "new@example.com" in anon_client.get("/profile").get_data(as_text=True)
     assert "ของคนแรก" not in anon_client.get(f"/entry/{TODAY.isoformat()}").get_data(as_text=True)
 
 
 @pytest.mark.parametrize("email, password, field, message", [
     ("bad-email", "12345678", "email", "รูปแบบอีเมลไม่ถูกต้อง"),
-    (TEST_EMAIL, "12345678", "email", "มีสมุดอยู่แล้ว"),
+    (TEST_EMAIL, "12345678", "email", "มีบัญชีแล้ว"),
     ("ok@example.com", "short", "password", "อย่างน้อย 8 ตัว"),
 ])
 def test_register_errors_under_the_field(anon_client, email, password, field, message):
@@ -152,7 +153,9 @@ def _token(html: str) -> str:
 
 def test_post_without_token_is_rejected(csrf_app):
     c = csrf_app.test_client()
-    assert c.post("/login", data={"email": TEST_EMAIL, "password": TEST_PASSWORD}).status_code == 400
+    res = c.post("/login", data={"email": TEST_EMAIL, "password": TEST_PASSWORD})
+    assert res.status_code == 400
+    assert "เปิดค้างไว้นานเกินไป" in res.get_data(as_text=True)
     token = _token(c.get("/login").get_data(as_text=True))
     bad = {"email": TEST_EMAIL, "password": TEST_PASSWORD, "csrf_token": token + "x"}
     assert c.post("/login", data=bad).status_code == 400
@@ -165,7 +168,8 @@ def test_post_with_token_works_everywhere(csrf_app):
     assert res.status_code == 302
     html = c.get("/").get_data(as_text=True)
     token = _token(html)
-    assert html.count('name="csrf_token"') >= 2
+    assert html.count('name="csrf_token"') >= 1
+    assert 'name="csrf_token"' in c.get("/profile").get_data(as_text=True)
     assert c.post("/entry", data={"mood": "CALM", "csrf_token": token}).status_code == 302
     assert c.post("/entry", data={"mood": "CALM"}).status_code == 400
     assert 'name="csrf_token"' in c.get(f"/entry/{TODAY.isoformat()}?confirm_delete=1").get_data(as_text=True)
@@ -211,3 +215,26 @@ def test_old_database_goes_to_the_first_account(tmp_path):
 
     SQLiteMoodRepository(db, first.user_id)
     assert len(SQLiteMoodRepository(db, first.user_id).find_all()) == 1
+
+
+def test_profile_shows_account_and_overall_stats(client):
+    _post_entry(client, journal="วันแรก")
+    html = client.get("/profile").get_data(as_text=True)
+    assert TEST_EMAIL in html and "สมัครเมื่อ" in html
+    assert "อารมณ์ที่เจอบ่อยที่สุด" in html and "1 วัน" in html
+    assert "ออกจากระบบ" in html and 'action="/logout"' in html
+
+
+def test_profile_without_entries_invites_first_entry(client):
+    html = client.get("/profile").get_data(as_text=True)
+    assert "ยังไม่มีบันทึก" in html and "สติกเกอร์ที่ได้" in html
+
+
+def test_profile_needs_login(anon_client):
+    res = anon_client.get("/profile")
+    assert res.status_code == 302 and "/login" in res.headers["Location"]
+
+
+def test_logout_message(client):
+    res = client.post("/logout", follow_redirects=True)
+    assert "ออกจากระบบแล้ว" in res.get_data(as_text=True)

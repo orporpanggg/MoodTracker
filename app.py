@@ -17,7 +17,9 @@ from config import Config, load_or_create_secret_key
 from moodtracker.models import Mood, MoodEntry, MoodTrackerError, MusicFactory, User
 from moodtracker.models.music import SpotifyMusic
 from moodtracker.repositories import SQLiteMoodRepository, SQLiteUserRepository
-from moodtracker.services import AuthService, Badge, BadgeBook, BadgeWatcher, MoodTrackerService
+from moodtracker.services import (
+    AuthService, Badge, BadgeBook, BadgeWatcher, MonthlyBadge, MoodTrackerService,
+)
 
 PUBLIC_ENDPOINTS = {"login", "register", "static"}
 
@@ -67,7 +69,7 @@ def _flash_new_badges(badges: list[Badge]) -> None:
     if not has_request_context():
         return
     for badge in badges:
-        flash(badge.title_th, "badge")
+        flash(badge.key, "badge")
 
 
 def register_template_helpers(app: Flask) -> None:
@@ -86,7 +88,18 @@ def register_template_helpers(app: Flask) -> None:
             "today": service().today() if g.get("user") else date.today(),
             "current_user": g.get("user"),
             "csrf_token": csrf_token,
+            "sticker_popup": sticker_popup,
         }
+
+
+def sticker_popup(key: str) -> dict | None:
+    badge = badge_book().find(key)
+    if badge is None:
+        return None
+    mood = None
+    if isinstance(badge, MonthlyBadge) and g.get("user"):
+        mood = badge.top_mood(service().get_overall_statistics())
+    return {"badge": badge, "mood": mood}
 
 
 def csrf_token() -> str:
@@ -160,13 +173,13 @@ def register_auth(app: Flask) -> None:
         except MoodTrackerError as exc:
             return _auth_page("register", email, _form_errors(exc))
         _start_session(user)
-        flash("สร้างสมุดแล้ว")
+        flash("สมัครสมาชิกแล้ว")
         return redirect(_safe_next())
 
     @app.post("/logout")
     def logout():
         session.clear()
-        flash("ปิดสมุดแล้ว")
+        flash("ออกจากระบบแล้ว")
         return redirect(url_for("login"))
 
 
@@ -191,6 +204,17 @@ def _year_month(today: date) -> tuple[int, int]:
     return today.year, today.month
 
 
+def _month_args_valid(year: int, month: int) -> bool:
+    if "ym" in request.args:
+        return request.args["ym"] in (f"{year}-{month}", f"{year}-{month:02d}")
+    raw_year, raw_month = request.args.get("year"), request.args.get("month")
+    return (raw_year is None or raw_year == str(year)) and (raw_month is None or raw_month.lstrip("0") == str(month))
+
+
+def _message_page(code: int, variant: str, title: str, message: str):
+    return render_template("message.html", active="", variant=variant, title=title, message=message), code
+
+
 def _form_input() -> dict:
     return {
         "mood": request.form.get("mood", ""),
@@ -213,8 +237,10 @@ def _form_from_entry(entry: MoodEntry | None) -> dict:
 
 def _sidebar_context() -> dict:
     svc = service()
+    entries = svc.all_entries()
     return {"streak": svc.current_streak(), "recent": svc.recent_days(7),
-            "stickers": badge_book().board(svc.all_entries())}
+            "stickers": badge_book().board(entries),
+            "monthly": badge_book().monthly(entries, svc.today())}
 
 
 def register_routes(app: Flask) -> None:
@@ -315,14 +341,18 @@ def register_routes(app: Flask) -> None:
     @app.get("/calendar")
     def calendar_page():
         svc = service()
-        year, month = _year_month(svc.today())
+        today = svc.today()
+        year, month = _year_month(today)
+        if (year, month) > (today.year, today.month) or not _month_args_valid(year, month):
+            return redirect(url_for("calendar_page"))
         cal = svc.get_calendar(year, month)
         stats = svc.get_statistics(year, month)
-        selected = _pick_selected(cal, stats, svc.today())
+        selected = _pick_selected(cal, stats, today)
         return render_template(
             "calendar.html", active="calendar", cal=cal, stats=stats,
             selected_date=selected, selected_entry=svc.get_entry(selected) if selected else None,
             prev_ym=cal.previous_month(), next_ym=cal.next_month(),
+            is_current=(year, month) == (today.year, today.month),
         )
 
     @app.get("/stats")
@@ -347,6 +377,17 @@ def register_routes(app: Flask) -> None:
                         "labels": {m.name: m.label_th for m in Mood}},
             month_options=_month_options(svc.today()),
             prev_ym=cal.previous_month(), next_ym=cal.next_month(),
+        )
+
+    @app.get("/profile")
+    def profile_page():
+        svc = service()
+        stats = svc.get_overall_statistics()
+        top = stats.most_frequent_mood()
+        return render_template(
+            "profile.html", active="profile", stats=stats, top=top,
+            top_count=stats.distribution().get(top, 0) if top else 0,
+            sticker_count=len(badge_book().earned(stats.entries)),
         )
 
     @app.get("/about")
@@ -386,10 +427,19 @@ def register_routes(app: Flask) -> None:
         return jsonify({"platform": music.platform_name, "embed_html": music.get_embed_html(),
                         "display": music.get_display_link()})
 
+    @app.errorhandler(400)
+    def bad_request(_err):
+        return _message_page(400, "expired", "หน้านี้เปิดค้างไว้นานเกินไป", "ลองกลับไปแล้วทำใหม่อีกครั้งนะ")
+
     @app.errorhandler(404)
-    def not_found(_err):
-        return render_template("message.html", active="", variant="missing", title="ไม่พบหน้านี้",
-                               message="หน้าที่ตามหาอาจถูกลบไปแล้ว หรือพิมพ์ลิงก์ผิด"), 404
+    @app.errorhandler(405)
+    def not_found(err):
+        return _message_page(getattr(err, "code", 404), "missing", "หน้านี้ไม่มีในสมุด",
+                             "ลิงก์อาจพิมพ์ผิด หรือหน้านี้ถูกลบไปแล้ว")
+
+    @app.errorhandler(500)
+    def server_error(_err):
+        return _message_page(500, "broken", "มีบางอย่างผิดพลาด", "ลองใหม่อีกครั้งในอีกสักครู่")
 
 
 # Polymorphism: works for any MoodTrackerError subclass.

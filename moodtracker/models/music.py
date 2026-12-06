@@ -258,7 +258,6 @@ class SoundCloudMusic(Music):
         return _iframe(src, "SoundCloud player", "embed--soundcloud", 166, allow="autoplay")
 
 
-# Fallback when no other platform matches the link.
 class GenericMusic(Music):
     @classmethod
     def can_handle(cls, url: str) -> bool:

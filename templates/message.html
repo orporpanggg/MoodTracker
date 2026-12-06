@@ -2,5 +2,6 @@
 {% from "partials/_macros.html" import empty_state %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-{{ empty_state(variant or 'missing', text=message, title=title) }}
+{{ empty_state(variant or 'missing', text=message, title=title,
+               secondary=(url_for('calendar_page'), 'ดูปฏิทิน') if current_user and variant == 'missing' else None) }}
 {% endblock %}

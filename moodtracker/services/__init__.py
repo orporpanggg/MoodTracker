@@ -1,6 +1,6 @@
 from .badges import (
     AllMoodsBadge, Badge, BadgeBook, BadgeProgress, BadgeWatcher, FirstPageBadge,
-    MusicLoverBadge, StorytellerBadge, StreakBadge,
+    MonthlyBadge, MonthlySticker, MusicLoverBadge, StorytellerBadge, StreakBadge,
 )
 from .calendar import CalendarDay, MoodCalendar
 from .observers import EntryObserver, EntrySavedEvent
@@ -15,4 +15,5 @@ __all__ = [
     "EntryObserver", "EntrySavedEvent",
     "Badge", "BadgeBook", "BadgeProgress", "BadgeWatcher", "FirstPageBadge", "StreakBadge",
     "StorytellerBadge", "MusicLoverBadge", "AllMoodsBadge", "AuthService",
+    "MonthlyBadge", "MonthlySticker",
 ]

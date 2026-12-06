@@ -1,5 +1,5 @@
-{% from "partials/_macros.html" import icon %}
-{% macro sticker_board(board) -%}
+{% from "partials/_macros.html" import icon, mood_img %}
+{% macro sticker_board(board, monthly=[]) -%}
 {% set got = board|selectattr('earned')|list|length %}
 <section class="box sticker-box" aria-labelledby="sticker-title">
   <div class="sticker-box__head">
@@ -22,5 +22,32 @@
       </li>
     {% endfor %}
   </ul>
+
+  {% if monthly %}
+  <div class="sticker-box__head sticker-box__head--month">
+    <h3 class="box__title">ประจำเดือน</h3>
+    <span class="sticker-box__count">บันทึก {{ monthly[0].progress.goal }} วันในเดือน</span>
+  </div>
+  <ul class="sticker-board">
+    {% for m in monthly %}
+      {% set p = m.progress %}
+      <li class="sticker sticker--{{ p.badge.tone }}{% if not p.earned %} is-locked{% endif %}"
+          style="--tilt: {{ [4, -5, 3, -4, 5, -3][loop.index0 % 6] }}deg" title="{{ p.badge.title_th }} · {{ p.badge.description_th }}">
+        <span class="sticker__face" aria-hidden="true">
+          {% if p.earned and m.mood %}{{ mood_img(m.mood, 40, 'sticker__mood') }}{% else %}{{ icon('note', 22) }}{% endif %}
+        </span>
+        <span class="sticker__title">{{ p.badge.short_title }}</span>
+        {% if p.earned %}
+          <span class="sticker__meta">ได้แล้ว</span>
+        {% else %}
+          <span class="sticker__meta">{{ p.current }}/{{ p.goal }}</span>
+          <span class="sticker__bar" aria-hidden="true"><span style="width: {{ p.percent }}%"></span></span>
+        {% endif %}
+        <span class="visually-hidden">· {{ p.badge.title_th }}{% if not p.earned %} (ยังไม่ได้){% endif %}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
 </section>
 {%- endmacro %}
+

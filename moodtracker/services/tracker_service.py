@@ -98,6 +98,9 @@ class MoodTrackerService:
     def all_entries(self) -> list[MoodEntry]:
         return self._repo.find_all()
 
+    def get_overall_statistics(self) -> MoodStatistics:
+        return MoodStatistics(self._repo.find_all())
+
     def current_streak(self) -> int:
         return MoodStatistics(self._repo.find_all()).current_streak(self.today())
 

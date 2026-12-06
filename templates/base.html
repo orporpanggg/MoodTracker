@@ -9,28 +9,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Itim&family=IBM+Plex+Sans+Thai+Looped:wght@400;500&display=swap">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='7') }}">
   {% block head %}{% endblock %}
 </head>
 <body class="page-{{ active or 'other' }}">
-{% from "partials/_macros.html" import icon, csrf_field with context %}
-{% from "partials/_doodles.html" import sticker_doodle %}
+{% from "partials/_macros.html" import icon, mood_img, csrf_field with context %}
 <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
 <div class="desk">
   <div class="desk__inner">
     {% if current_user %}
     <nav class="tabs" aria-label="เมนูหลัก">
       {% set tabs = [('today', 'today_page', 'วันนี้'), ('calendar', 'calendar_page', 'ปฏิทิน'),
-                     ('stats', 'stats_page', 'สถิติ'), ('about', 'about_page', 'อารมณ์')] %}
+                     ('stats', 'stats_page', 'สถิติ'), ('about', 'about_page', 'อารมณ์'),
+                     ('profile', 'profile_page', 'โปรไฟล์')] %}
       {% for key, endpoint, label in tabs %}
         <a class="tab tab--{{ key }}{% if active == key %} is-active{% endif %}" href="{{ url_for(endpoint) }}"
            {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
-      <form class="account" method="post" action="{{ url_for('logout') }}">
-        {{ csrf_field() }}
-        <span class="account__email" title="{{ current_user.email }}">{{ current_user.email }}</span>
-        <button type="submit" class="account__logout">{{ icon('logout', 16) }}ออกจากระบบ</button>
-      </form>
     </nav>
     {% endif %}
 
@@ -40,16 +35,30 @@
       </div>
       <main class="page" id="main" tabindex="-1">
         {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
+          {% set notes = messages|rejectattr(0, 'equalto', 'badge')|list %}
+          {% set new_badges = messages|selectattr(0, 'equalto', 'badge')|list %}
+          {% if notes %}
             <div class="flash" role="status" data-flash>
               <div class="flash__body">
-                {% for cat, m in messages if cat != 'badge' %}{% if loop.first %}<span class="flash__stamp">{% endif %}<span>{{ m }} ♪</span>{% if loop.last %}</span>{% endif %}{% endfor %}
-                {% for cat, m in messages if cat == 'badge' %}
-                  <span class="flash__badge">{{ sticker_doodle(30) }}<span>ได้สติกเกอร์ใหม่ <span class="flash__badge-name">{{ m }}</span></span></span>
-                {% endfor %}
+                <span class="flash__stamp">{% for cat, m in notes %}<span>{{ m }} ♪</span>{% endfor %}</span>
               </div>
               <button type="button" class="flash__close" data-flash-close aria-label="ปิดข้อความ" hidden>×</button>
             </div>
+          {% endif %}
+          {% set pops = [] %}
+          {% for cat, key in new_badges %}{% set info = sticker_popup(key) %}{% if info %}{% set _ = pops.append(info) %}{% endif %}{% endfor %}
+          {% if pops %}
+            <dialog class="sticker-pop" data-sticker-pop aria-labelledby="sticker-pop-title">
+              {% for info in pops %}
+                <span class="sticker sticker--{{ info.badge.tone }} sticker-pop__sticker" style="--tilt: -6deg; --i: {{ loop.index0 }}" aria-hidden="true">
+                  <span class="sticker__face">{% if info.mood %}{{ mood_img(info.mood, 64, 'sticker__mood') }}{% else %}{{ icon(info.badge.icon, 40) }}{% endif %}</span>
+                </span>
+              {% endfor %}
+              <p class="sticker-pop__eyebrow">ได้สติกเกอร์ใหม่</p>
+              <h2 class="sticker-pop__title" id="sticker-pop-title">{{ pops|map(attribute='badge.title_th')|join(' · ') }}</h2>
+              <p class="sticker-pop__desc">{{ pops[0].badge.description_th }}{% if pops|length > 1 %} และอีก {{ pops|length - 1 }} ดวง{% endif %}</p>
+              <form method="dialog"><button type="submit" class="btn btn--primary sticker-pop__ok" data-sticker-pop-close autofocus>เก็บใส่สมุด</button></form>
+            </dialog>
           {% endif %}
         {% endwith %}
         {% block content %}{% endblock %}
@@ -64,6 +73,7 @@
   <a href="{{ url_for('calendar_page') }}" {% if active == 'calendar' %}aria-current="page"{% endif %}>{{ icon('calendar', 22) }}ปฏิทิน</a>
   <a href="{{ url_for('stats_page') }}" {% if active == 'stats' %}aria-current="page"{% endif %}>{{ icon('stats', 22) }}สถิติ</a>
   <a href="{{ url_for('about_page') }}" {% if active == 'about' %}aria-current="page"{% endif %}>{{ icon('note', 22) }}อารมณ์</a>
+  <a href="{{ url_for('profile_page') }}" {% if active == 'profile' %}aria-current="page"{% endif %}>{{ icon('user', 22) }}โปรไฟล์</a>
 </nav>
 {% endif %}
 <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
