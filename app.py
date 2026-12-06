@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import json
 import secrets
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 from flask import (
     Flask, Response, abort, current_app, flash, g, has_request_context, jsonify, redirect,
@@ -12,6 +15,7 @@ from flask import (
 import ui_helpers as ui
 from config import Config, load_or_create_secret_key
 from moodtracker.models import Mood, MoodEntry, MoodTrackerError, MusicFactory, User
+from moodtracker.models.music import SpotifyMusic
 from moodtracker.repositories import SQLiteMoodRepository, SQLiteUserRepository
 from moodtracker.services import (
     AuthService, Badge, BadgeBook, BadgeWatcher, MonthlyBadge, MoodTrackerService,
@@ -263,21 +267,46 @@ def register_routes(app: Flask) -> None:
         flash("บันทึกแล้ว")
         return redirect(url_for("entry_detail", day=entry.entry_date.isoformat()))
 
-    @app.get("/entry/<day>")
+    @app.route("/entry/<day>", methods=["GET", "POST"])
     def entry_detail(day: str):
         svc = service()
         d = _parse_date(day)
         entry = svc.get_entry(d)
         if entry is None:
+            if request.method == "POST":
+                abort(404)
             if d <= svc.today():
                 return redirect(url_for("edit_entry", day=day))
             abort(404)
+        form = {"music_urls": [], "music_titles": []}
+        errors = {}
+        if request.method == "POST":
+            form = _form_input()
+            existing = _form_from_entry(entry)
+            if not any(url.strip() for url in form["music_urls"]):
+                errors = {"music_url-0": "กรอกลิงก์เพลงก่อนบันทึก"}
+            else:
+                try:
+                    svc.update_entry(
+                        d, entry.mood, entry.journal,
+                        existing["music_urls"] + form["music_urls"],
+                        existing["music_titles"] + form["music_titles"],
+                    )
+                except MoodTrackerError as exc:
+                    errors = _form_errors(exc)
+                    if exc.field_key.startswith("music_url-"):
+                        index = int(exc.field_key.rsplit("-", 1)[1]) - len(entry.music_list)
+                        errors = {f"music_url-{index}": exc.message_th}
+                else:
+                    flash("บันทึกเพลงแล้ว")
+                    return redirect(url_for("entry_detail", day=day), code=303)
         prev_entry, next_entry = svc.adjacent_entries(d)
         return render_template(
             "entry_detail.html", active="calendar", entry=entry,
             prev_entry=prev_entry, next_entry=next_entry,
             confirm_delete=request.args.get("confirm_delete") == "1",
-        )
+            form=form, errors=errors,
+        ), (400 if errors else 200)
 
     @app.route("/entry/<day>/edit", methods=["GET", "POST"])
     def edit_entry(day: str):
@@ -370,6 +399,23 @@ def register_routes(app: Flask) -> None:
         body = "﻿" + service().export_csv()
         return Response(body, mimetype="text/csv",
                         headers={"Content-Disposition": "attachment; filename=mood_entries.csv"})
+
+    @app.get("/api/spotify-metadata")
+    def spotify_metadata():
+        url = request.args.get("url", "")
+        try:
+            music = SpotifyMusic(url)
+        except ValueError:
+            return jsonify({}), 400
+        query = urlencode({"url": music.canonical_url})
+        try:
+            with urlopen(f"https://open.spotify.com/oembed?{query}", timeout=2) as response:
+                metadata = json.loads(response.read(65536))
+        except (OSError, ValueError):
+            return jsonify({}), 502
+        if not isinstance(metadata, dict):
+            return jsonify({}), 502
+        return jsonify(title=metadata.get("title"), thumbnail_url=metadata.get("thumbnail_url"))
 
     @app.get("/api/preview-music")
     def preview_music():

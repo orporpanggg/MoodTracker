@@ -42,34 +42,8 @@
     {{ field_error(errors, 'journal') }}
   </section>
 
-  <section class="music-section">
-    <h2 class="section-label">เพลงประจำวัน<span class="desktop-only">นี้</span></h2>
-    {% set filled = form.music_urls|select|list|length %}
-    {% for i in range(MAX_MUSIC) %}
-      {% set url = form.music_urls[i] if i < form.music_urls|length else '' %}
-      {% set title = form.music_titles[i] if i < form.music_titles|length else '' %}
-      {% set err_key = 'music_url-' ~ i %}
-      <div class="music-slot{% if i > 0 and not url %} is-spare{% endif %}{% if errors.get(err_key) %} has-error{% endif %}" data-slot>
-        <div class="music-slot__inputs">
-          <label class="visually-hidden" for="music-url-{{ i }}">ลิงก์เพลงที่ {{ i + 1 }}</label>
-          <input id="music-url-{{ i }}" type="url" name="music_url" value="{{ url }}" inputmode="url"
-                 placeholder="วางลิงก์ Spotify, YouTube, Apple Music หรือ SoundCloud" data-url
-                 {% if errors.get(err_key) %}aria-describedby="err-{{ err_key }}" aria-invalid="true"{% endif %}>
-          <button type="button" class="btn btn--secondary btn--sm" data-preview hidden>ดูตัวอย่าง</button>
-        </div>
-        <p class="field-error" id="err-{{ err_key }}" data-url-error {% if not errors.get(err_key) %}hidden{% endif %}>{{ smudge(18) }}<span>{{ errors.get(err_key, '') }}</span></p>
-        <label class="visually-hidden" for="music-title-{{ i }}">ชื่อเพลงที่ {{ i + 1 }}</label>
-        <input id="music-title-{{ i }}" class="music-slot__title" type="text" name="music_title" value="{{ title }}"
-               maxlength="120" placeholder="ชื่อเพลง · ศิลปิน (ไม่บังคับ)">
-        <div class="music-preview" data-preview-box hidden></div>
-        <template data-loading>{{ loading_notes('กำลังฟังเพลง…') }}</template>
-      </div>
-    {% endfor %}
-    <button type="button" class="btn btn--dashed" data-add-music hidden aria-describedby="music-count-note">
-      {{ icon('plus', 16) }}<span data-add-label>เพิ่มเพลงอีก</span>
-      <span class="btn__count" id="music-count-note">(<span data-music-count>{{ filled }}</span>/{{ MAX_MUSIC }})</span>
-    </button>
-  </section>
+  {% set music_slots = MAX_MUSIC %}
+  {% include "partials/_music_fields.html" %}
 
   <div class="form-actions">
     <button type="submit" class="btn btn--primary btn--save" data-submit>

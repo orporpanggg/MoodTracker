@@ -124,6 +124,10 @@ class SpotifyMusic(Music):
     def platform_name(self) -> str:
         return "Spotify"
 
+    @property
+    def canonical_url(self) -> str:
+        return f"https://open.spotify.com/{self._content_type}/{self._content_id}"
+
     def get_embed_html(self) -> str:
         src = f"https://open.spotify.com/embed/{self._content_type}/{self._content_id}"
         height = 152 if self._content_type in ("track", "episode") else 352
