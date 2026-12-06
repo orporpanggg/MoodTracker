@@ -68,7 +68,6 @@ class MusicNotFoundError(InvalidMusicUrlError):
     default_message = "ไม่พบลิงก์เพลงนี้"
 
 
-# Login / sign-up errors, same base class so the form code works as is.
 class AuthError(MoodTrackerError):
     pass
 
@@ -80,7 +79,7 @@ class InvalidEmailError(AuthError):
 
 class EmailTakenError(AuthError):
     field = "email"
-    default_message = "อีเมลนี้มีสมุดอยู่แล้ว ลองเข้าสู่ระบบแทนนะ"
+    default_message = "อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบแทนนะ"
 
 
 class WeakPasswordError(AuthError):

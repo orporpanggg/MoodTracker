@@ -6,7 +6,7 @@ from moodtracker.models import Mood
 from moodtracker.repositories import InMemoryMoodRepository
 from moodtracker.services import (
     AllMoodsBadge, Badge, BadgeBook, BadgeWatcher, EntryObserver, EntrySavedEvent,
-    FirstPageBadge, MoodStatistics, MoodTrackerService, MusicLoverBadge, StorytellerBadge,
+    FirstPageBadge, MonthlyBadge, MoodStatistics, MoodTrackerService, MusicLoverBadge, StorytellerBadge,
     StreakBadge,
 )
 
@@ -124,3 +124,45 @@ def test_badge_watcher_reports_only_new_badges(service):
     service.update_entry(TODAY, Mood.CALM)
     service.update_entry(TODAY, Mood.HAPPY)
     assert [[b.key for b in batch] for batch in got] == [["first-page"], ["streak-3"]]
+
+
+def _month_entries(make_entry, year, month, days, mood=Mood.CALM):
+    return [make_entry(date(year, month, d), mood) for d in range(1, days + 1)]
+
+
+def test_monthly_badge_counts_only_its_month(make_entry):
+    entries = _month_entries(make_entry, 2026, 2, 20) + _month_entries(make_entry, 2026, 3, 5)
+    feb, mar = MonthlyBadge(2026, 2), MonthlyBadge(2026, 3)
+    st = MoodStatistics(entries)
+    assert feb.is_earned(st) and feb.progress(st).current == 20
+    assert not mar.is_earned(st) and mar.progress(st).current == 5
+    assert feb.top_mood(st) is Mood.CALM and MonthlyBadge(2025, 1).top_mood(st) is None
+    assert feb.title_th == "กุมภาพันธ์ 2569" and feb.short_title == "ก.พ. 69"
+
+
+def test_monthly_badge_keys_round_trip():
+    badge = MonthlyBadge(2026, 12)
+    assert badge.key == "month-2026-12"
+    assert MonthlyBadge.from_key(badge.key).key == badge.key
+    for bad in ("month-2026-13", "month-26-1", "", None, "first-page"):
+        assert MonthlyBadge.from_key(bad) is None
+    with pytest.raises(ValueError):
+        MonthlyBadge(2026, 0)
+
+
+def test_book_lists_months_newest_first(make_entry):
+    book = BadgeBook.default()
+    rows = book.monthly([make_entry(date(2026, 1, 10))], TODAY)
+    assert [r.progress.badge.key for r in rows] == ["month-2026-03", "month-2026-02", "month-2026-01"]
+    assert rows[2].mood is Mood.HAPPY and rows[0].mood is None
+    assert [r.progress.badge.key for r in book.monthly([], TODAY)] == ["month-2026-03"]
+
+
+def test_book_find_and_monthly_newly_earned(make_entry):
+    book = BadgeBook.default()
+    assert book.find("first-page").title_th == "หน้าแรก"
+    assert book.find("month-2026-03").key == "month-2026-03"
+    assert book.find("nope") is None
+    before = _month_entries(make_entry, 2026, 3, 19)
+    after = _month_entries(make_entry, 2026, 3, 20)
+    assert "month-2026-03" in [b.key for b in book.newly_earned(before, after)]

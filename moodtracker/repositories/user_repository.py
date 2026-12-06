@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from abc import ABC, abstractmethod
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from moodtracker.models import EmailTakenError, User
@@ -33,7 +33,7 @@ class InMemoryUserRepository(UserRepository):
         if self.find_by_email(user.email):
             raise EmailTakenError()
         user.assign_id(len(self._users) + 1)
-        self._users[user.user_id] = User(user.email, user.password_hash, user.user_id)
+        self._users[user.user_id] = User(user.email, user.password_hash, user.user_id, user.joined_on)
         return user
 
     def find_by_email(self, email: str) -> User | None:
@@ -54,7 +54,8 @@ class SQLiteUserRepository(UserRepository):
             with conn:
                 cur = conn.execute(
                     "INSERT INTO users (email, password_hash, created_at) VALUES (?, ?, ?)",
-                    (user.email, user.password_hash, datetime.now().isoformat(timespec="seconds")),
+                    (user.email, user.password_hash,
+                     datetime.combine(user.joined_on, datetime.now().time()).isoformat(timespec="seconds")),
                 )
                 user_id = cur.lastrowid
                 if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 1:
@@ -72,7 +73,10 @@ class SQLiteUserRepository(UserRepository):
             row = conn.execute(sql, (param,)).fetchone()
         finally:
             conn.close()
-        return User(row["email"], row["password_hash"], row["id"]) if row else None
+        if row is None:
+            return None
+        return User(row["email"], row["password_hash"], row["id"],
+                    date.fromisoformat(row["created_at"][:10]))
 
     def find_by_email(self, email: str) -> User | None:
         return self._find("SELECT * FROM users WHERE email = ?", email)

@@ -44,10 +44,4 @@
   </ol>
 </details>
 <p class="export-link"><a href="{{ url_for('export_csv') }}">ดาวน์โหลดข้อมูลทั้งหมด (CSV)</a></p>
-
-<form class="account-row mobile-only" method="post" action="{{ url_for('logout') }}">
-  {{ csrf_field() }}
-  <span class="account-row__text"><span class="eyebrow">สมุดของ</span><span class="account-row__email">{{ current_user.email }}</span></span>
-  <button type="submit" class="btn btn--secondary btn--sm">{{ icon('logout', 18) }}ออกจากระบบ</button>
-</form>
 {% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import icon, mood_img, csrf_field with context %}
+{% block title %}โปรไฟล์{% endblock %}
+
+{% block content %}
+<div class="profile">
+  <header class="profile__head">
+    <span class="profile__avatar" aria-hidden="true">{{ current_user.email[0]|upper }}</span>
+    <div class="title-block profile__who">
+      <h1>โปรไฟล์</h1>
+      <p class="profile__email">{{ current_user.email }}</p>
+      <p class="muted small">สมัครเมื่อ {{ current_user.joined_on|thaidate }}</p>
+    </div>
+  </header>
+
+  <section class="box profile-mood" aria-labelledby="profile-mood-title">
+    {% if top %}
+      {{ mood_img(top, 64) }}
+      <div>
+        <h2 id="profile-mood-title" class="eyebrow profile-mood__label">อารมณ์ที่เจอบ่อยที่สุด</h2>
+        <p class="profile-mood__value">{{ top.label_th }} · {{ top_count }} วัน</p>
+      </div>
+    {% else %}
+      <div>
+        <h2 id="profile-mood-title" class="eyebrow profile-mood__label">ยังไม่มีบันทึก</h2>
+        <p class="profile-mood__value"><a href="{{ url_for('today_page') }}">เริ่มบันทึกวันแรก</a></p>
+      </div>
+    {% endif %}
+  </section>
+
+  <ul class="profile-stats">
+    <li class="sticky sticky--yellow sticky--tilt-l"><span class="sticky__num">{{ stats.total_days() }}</span><span class="sticky__label">วันที่บันทึก</span></li>
+    <li class="sticky sticky--blush sticky--tilt-r2"><span class="sticky__num">{{ stats.longest_streak() }}</span><span class="sticky__label">ติดกันสูงสุด</span></li>
+    <li class="sticky sticky--sky sticky--tilt-l3"><span class="sticky__num">{{ sticker_count }}</span><span class="sticky__label">สติกเกอร์ที่ได้</span></li>
+  </ul>
+
+  <nav class="profile-menu" aria-label="เมนูโปรไฟล์">
+    <a href="{{ url_for('export_csv') }}">{{ icon('download', 20) }}<span>ดาวน์โหลดข้อมูล (CSV)</span>{{ icon('next', 18) }}</a>
+    <a href="{{ url_for('today_page') }}#sticker-title">{{ icon('sticker', 20) }}<span>สมุดสติกเกอร์</span>{{ icon('next', 18) }}</a>
+    <a href="{{ url_for('about_page') }}">{{ icon('note', 20) }}<span>เกี่ยวกับอารมณ์</span>{{ icon('next', 18) }}</a>
+  </nav>
+
+  <form method="post" action="{{ url_for('logout') }}">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn--secondary logout-btn">{{ icon('logout', 18) }}ออกจากระบบ</button>
+  </form>
+</div>
+{% endblock %}
