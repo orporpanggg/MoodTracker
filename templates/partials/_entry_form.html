@@ -42,7 +42,6 @@
     {{ field_error(errors, 'journal') }}
   </section>
 
-  {% set music_slots = MAX_MUSIC %}
   {% include "partials/_music_fields.html" %}
 
   <div class="form-actions">
@@ -51,7 +50,7 @@
       <span class="btn__loading" aria-hidden="true">{{ loading_notes('กำลังจด…') }}</span>
     </button>
     {% if secondary_link %}
-      <a class="btn btn--secondary" href="{{ secondary_link[0] }}">{{ secondary_link[1] }}</a>
+      <a class="btn btn--secondary{% if cancel_edit %} btn--cancel-edit{% endif %}" href="{{ secondary_link[0] }}">{{ secondary_link[1] }}</a>
     {% endif %}
   </div>
 </form>

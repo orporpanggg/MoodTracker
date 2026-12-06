@@ -267,46 +267,21 @@ def register_routes(app: Flask) -> None:
         flash("บันทึกแล้ว")
         return redirect(url_for("entry_detail", day=entry.entry_date.isoformat()))
 
-    @app.route("/entry/<day>", methods=["GET", "POST"])
+    @app.get("/entry/<day>")
     def entry_detail(day: str):
         svc = service()
         d = _parse_date(day)
         entry = svc.get_entry(d)
         if entry is None:
-            if request.method == "POST":
-                abort(404)
             if d <= svc.today():
                 return redirect(url_for("edit_entry", day=day))
             abort(404)
-        form = {"music_urls": [], "music_titles": []}
-        errors = {}
-        if request.method == "POST":
-            form = _form_input()
-            existing = _form_from_entry(entry)
-            if not any(url.strip() for url in form["music_urls"]):
-                errors = {"music_url-0": "กรอกลิงก์เพลงก่อนบันทึก"}
-            else:
-                try:
-                    svc.update_entry(
-                        d, entry.mood, entry.journal,
-                        existing["music_urls"] + form["music_urls"],
-                        existing["music_titles"] + form["music_titles"],
-                    )
-                except MoodTrackerError as exc:
-                    errors = _form_errors(exc)
-                    if exc.field_key.startswith("music_url-"):
-                        index = int(exc.field_key.rsplit("-", 1)[1]) - len(entry.music_list)
-                        errors = {f"music_url-{index}": exc.message_th}
-                else:
-                    flash("บันทึกเพลงแล้ว")
-                    return redirect(url_for("entry_detail", day=day), code=303)
         prev_entry, next_entry = svc.adjacent_entries(d)
         return render_template(
             "entry_detail.html", active="calendar", entry=entry,
             prev_entry=prev_entry, next_entry=next_entry,
             confirm_delete=request.args.get("confirm_delete") == "1",
-            form=form, errors=errors,
-        ), (400 if errors else 200)
+        )
 
     @app.route("/entry/<day>/edit", methods=["GET", "POST"])
     def edit_entry(day: str):

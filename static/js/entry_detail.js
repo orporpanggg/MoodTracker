@@ -1,3 +1,22 @@
+const spread = document.querySelector('.spread');
+const journalColumn = spread.querySelector('.spread__left');
+const musicColumn = spread.querySelector('.spread__right');
+const entryActions = spread.querySelector('.entry-actions');
+
+function placeEntryActions() {
+  // The spread can wrap even after the desktop styles have started.
+  const sideBySide = journalColumn.getBoundingClientRect().top === musicColumn.getBoundingClientRect().top;
+  const target = sideBySide ? journalColumn : musicColumn;
+  if (entryActions.parentElement === target) return;
+
+  const focusedAction = entryActions.contains(document.activeElement) ? document.activeElement : null;
+  target.append(entryActions);
+  focusedAction?.focus({ preventScroll: true });
+}
+
+placeEntryActions();
+new ResizeObserver(placeEntryActions).observe(spread);
+
 document.querySelectorAll('[data-song-metadata]').forEach(async function (card) {
   try {
     const response = await fetch(card.dataset.songMetadata);

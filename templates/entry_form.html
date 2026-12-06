@@ -10,7 +10,8 @@
   <span class="eyebrow">{{ 'แก้ไขหน้านี้' if entry else 'เขียนย้อนหลัง' }}</span>
   <h1>{{ day|thaidate('{A} {d} {B} {Y}') }}</h1>
 </div>
-{% with form_action=url_for('edit_entry', day=day.isoformat()), secondary_link=None %}
+{% set cancel_edit = (url_for('entry_detail', day=day.isoformat()), 'ยกเลิกการแก้ไข') if entry else none %}
+{% with form_action=url_for('edit_entry', day=day.isoformat()), secondary_link=cancel_edit %}
   {% include "partials/_entry_form.html" %}
 {% endwith %}
 {% endblock %}
