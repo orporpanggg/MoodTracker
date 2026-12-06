@@ -11,13 +11,9 @@
     <div class="entry-hero mobile-only">
       <div class="entry-hero__bar">
         <a class="round-btn" href="{{ url_for('calendar_page', year=entry.entry_date.year, month=entry.entry_date.month, selected=day) }}" aria-label="กลับไปปฏิทิน">{{ icon('prev', 16) }}</a>
-        <span class="entry-hero__actions">
-          <a class="round-btn" href="{{ url_for('edit_entry', day=day) }}" aria-label="แก้ไขบันทึก">{{ icon('edit', 18) }}</a>
-          <a class="round-btn round-btn--danger" href="{{ url_for('entry_detail', day=day, confirm_delete=1) }}#confirm-delete" aria-label="ลบบันทึก">{{ icon('trash', 18) }}</a>
-        </span>
       </div>
-      {{ mood_img(entry.mood, 104) }}
       <span class="entry-hero__date">{{ entry.entry_date|thaidate('{A} {d} {B} {Y}') }}</span>
+      {{ mood_img(entry.mood, 104) }}
       <h1 class="entry-hero__mood">{{ entry.mood.label_th }}</h1>
     </div>
 
@@ -57,10 +53,6 @@
       {% endif %}
     </div>
 
-    <div class="entry-actions desktop-only">
-      <a class="btn btn--secondary btn--hand" href="{{ url_for('edit_entry', day=day) }}">{{ pencil(18) }}แก้ไขหน้านี้</a>
-      <a class="btn btn--danger" href="{{ url_for('entry_detail', day=day, confirm_delete=1) }}#confirm-delete">{{ eraser(18) }}ลบบันทึก</a>
-    </div>
   </article>
 
   <section class="spread__right" aria-labelledby="songs-title">
@@ -88,6 +80,11 @@
         </a>
       {% endif %}
     </nav>
+
+    <div class="entry-actions">
+      <a class="btn btn--secondary btn--hand" href="{{ url_for('edit_entry', day=day) }}">{{ pencil(18) }}แก้ไขหน้านี้</a>
+      <a class="btn btn--danger" href="{{ url_for('entry_detail', day=day, confirm_delete=1) }}#confirm-delete">{{ eraser(18) }}ลบบันทึก</a>
+    </div>
   </section>
 </div>
 {% endblock %}
