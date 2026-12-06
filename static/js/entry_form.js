@@ -25,6 +25,7 @@
     var addBtn = form.querySelector('[data-add-music]');
     var addLabel = form.querySelector('[data-add-label]');
     var countEl = form.querySelector('[data-music-count]');
+    var playerTemplate = form.querySelector('[data-music-player]');
 
     function refresh() {
       var position = 0;
@@ -104,7 +105,9 @@
             setError(data.error);
             return;
           }
-          previewBox.appendChild(buildCard(data, titleInput.value.trim() || data.display));
+          var card = playerTemplate.content.cloneNode(true);
+          card.querySelector('.music-card__player').innerHTML = data.embed_html;
+          previewBox.appendChild(card);
           previewBox.hidden = false;
         } catch (error) {
           if (!request.signal.aborted) setError('ตอนนี้โหลดตัวอย่างเพลงไม่ได้ ลองวางลิงก์ใหม่อีกครั้ง');
@@ -156,23 +159,4 @@
       submit.removeAttribute('aria-label');
     });
   });
-
-  function buildCard(data, title) {
-    var card = document.createElement('div');
-    card.className = 'music-card tape-host';
-    card.innerHTML =
-      '<span class="tape tape--0" aria-hidden="true"></span>' +
-      '<div class="music-card__inner">' +
-      '<div class="music-card__player"></div>' +
-      '<div class="music-card__row">' +
-      '<span class="music-card__icon"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>' +
-      '<span class="music-card__text"><span class="music-card__title"></span><span class="music-card__meta"></span></span>' +
-      '<span class="chip chip--platform"></span>' +
-      '</div></div>';
-    card.querySelector('.music-card__player').innerHTML = data.embed_html;
-    card.querySelector('.music-card__title').textContent = title;
-    card.querySelector('.music-card__meta').textContent = data.platform;
-    card.querySelector('.chip--platform').textContent = data.platform;
-    return card;
-  }
 })();
