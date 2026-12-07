@@ -1,247 +1,283 @@
 classDiagram
     direction LR
 
-    class Mood {
-        <<enumeration>>
-        ECSTATIC
-        EXCITED
-        HAPPY
-        CALM
-        BORED
-        TIRED
-        WORRIED
-        SAD
-        STRESSED
-        ANGRY
-        +label_th: str
-        +emoji: str
-        +icon_path: str
-        +quadrant_th: str
-        +color: str
-        +valence: int
-        +arousal: int
-        +from_string(value) Mood$
+    namespace Models {
+        class Mood {
+            <<enumeration>>
+            ECSTATIC
+            EXCITED
+            HAPPY
+            CALM
+            BORED
+            TIRED
+            WORRIED
+            SAD
+            STRESSED
+            ANGRY
+            +label_th: str
+            +emoji: str
+            +icon_path: str
+            +quadrant_th: str
+            +color: str
+            +valence: int
+            +arousal: int
+            +is_negative: bool
+            +from_string(value)$ Mood
+        }
+
+        class MoodEntry {
+            -__id: int
+            -__entry_date: date
+            -__mood: Mood
+            -__journal: str
+            -__music_list: list~Music~
+            +MAX_JOURNAL_LENGTH = 500
+            +MAX_MUSIC = 3
+            +change_mood(mood)
+            +write_journal(text)
+            +attach_music(music)
+            +remove_music(url)
+            +clear_music()
+            +has_music() bool
+        }
+
+        class Music {
+            <<abstract>>
+            #_url: str
+            #_title: str
+            +url: str
+            +title: str
+            +display_title: str
+            +platform_name: str*
+            +get_embed_html()* str
+            +can_handle(url)$ bool
+            +get_display_link() str
+            +to_dict() dict
+        }
+        class SpotifyMusic {
+            -_content_type: str
+            -_content_id: str
+            +get_embed_html() str
+        }
+        class YouTubeMusic {
+            -_video_id: str
+            +get_embed_html() str
+        }
+        class AppleMusic {
+            +get_embed_html() str
+        }
+        class SoundCloudMusic {
+            +get_embed_html() str
+        }
+        class GenericMusic {
+            +get_embed_html() str
+        }
+        class MusicFactory {
+            -_registry: list
+            +create(url, title)$ Music
+        }
+
+        class User {
+            -__email: str
+            -__password_hash: str
+            -__id: int
+            +MIN_PASSWORD_LENGTH = 8
+            +email: str
+            +user_id: int
+            +joined_on: date
+            +register(email, password)$ User
+            +normalize_email(email)$ str
+            +check_password(password) bool
+        }
     }
 
-    class Music {
-        <<abstract>>
-        #_url: str
-        #_title: str
-        +url: str
-        +title: str
-        +platform_name: str*
-        +get_embed_html() str*
-        +can_handle(url) bool$*
-        +get_display_link() str
-        +to_dict() dict
+    namespace Errors {
+        class ValueError {
+            <<builtin>>
+        }
+        class MoodTrackerError {
+            <<exception>>
+            +field: str
+            +default_message: str
+            +message_th: str
+            +field_key: str
+        }
+        class InvalidMoodError
+        class JournalTooLongError {
+            +max_length: int
+        }
+        class FutureDateError
+        class MusicLimitError {
+            +max_music: int
+        }
+        class InvalidMusicUrlError {
+            +slot: int
+            +field_key: str
+        }
+        class InsecureMusicUrlError
+        class DuplicateMusicError
+        class MusicNotFoundError
+        class AuthError
+        class InvalidEmailError
+        class EmailTakenError
+        class WeakPasswordError {
+            +min_length: int
+        }
+        class WrongCredentialsError
     }
 
-    class SpotifyMusic {
-        -_content_type: str
-        -_content_id: str
-        +platform_name: str
-        +get_embed_html() str
-        +can_handle(url) bool$
-    }
-    class YouTubeMusic {
-        -_video_id: str
-        +platform_name: str
-        +get_embed_html() str
-        +can_handle(url) bool$
-    }
-    class AppleMusic {
-        +platform_name: str
-        +get_embed_html() str
-        +can_handle(url) bool$
-    }
-    class SoundCloudMusic {
-        +platform_name: str
-        +get_embed_html() str
-        +can_handle(url) bool$
-    }
-    class GenericMusic {
-        +platform_name: str
-        +get_embed_html() str
-        +can_handle(url) bool$
-    }
-
-    class MusicFactory {
-        -_registry: list
-        +create(url, title) Music$
+    namespace Repositories {
+        class MoodRepository {
+            <<abstract>>
+            +save(entry)* MoodEntry
+            +find_by_date(d)* MoodEntry
+            +find_by_month(y, m)* list
+            +find_all()* list
+            +delete(d)* bool
+        }
+        class SQLiteMoodRepository {
+            -_db_path: str
+            -_user_id: int
+            -_connect()
+            -_row_to_entry(row) MoodEntry
+        }
+        class InMemoryMoodRepository {
+            -_entries: dict
+        }
+        class UserRepository {
+            <<abstract>>
+            +add(user)* User
+            +find_by_email(email)* User
+            +find_by_id(id)* User
+        }
+        class SQLiteUserRepository
+        class InMemoryUserRepository
     }
 
-    class MoodEntry {
-        -__id: int
-        -__entry_date: date
-        -__mood: Mood
-        -__journal: str
-        -__music_list: list~Music~
-        +MAX_JOURNAL_LENGTH: int
-        +MAX_MUSIC: int
-        +change_mood(mood)
-        +write_journal(text)
-        +attach_music(music)
-        +remove_music(url)
-        +has_music() bool
+    namespace Services {
+        class MoodTrackerService {
+            <<facade>>
+            -_repo: MoodRepository
+            -_clock: Callable
+            -_observers: list~EntryObserver~
+            +record_today(mood, journal, urls, titles) MoodEntry
+            +update_entry(d, mood, journal, urls, titles) MoodEntry
+            +get_entry(d) MoodEntry
+            +delete_entry(d) bool
+            +all_entries() list
+            +recent_days(n) list
+            +adjacent_entries(d) tuple
+            +current_streak() int
+            +get_calendar(y, m) MoodCalendar
+            +get_statistics(y, m) MoodStatistics
+            +get_overall_statistics() MoodStatistics
+            +export_csv() str
+            +subscribe(observer)
+            +unsubscribe(observer)
+            -_notify(event)
+        }
+        class AuthService {
+            -_users: UserRepository
+            +register(email, password) User
+            +login(email, password) User
+            +get(user_id) User
+        }
+        class MoodStatistics {
+            -_entries: list~MoodEntry~
+            +total_days() int
+            +distribution() dict
+            +most_frequent_mood() Mood
+            +daily_valence() list
+            +average_valence() float
+            +mood_map_points() list
+            +current_streak(today) int
+            +longest_streak() int
+            +platform_counts() dict
+            +days_with_music() int
+            +music_total() int
+            +negative_ratio() float
+            +insight_message() str
+        }
+        class MoodCalendar {
+            -_year: int
+            -_month: int
+            -_entries: dict
+            +entry_count: int
+            +days_in_month: int
+            +elapsed_days: int
+            +weeks() list
+            +previous_month() tuple
+            +next_month() tuple
+        }
+        class CalendarDay {
+            +day: int
+            +date: date
+            +entry: MoodEntry
+            +is_today: bool
+        }
+
+        class EntryObserver {
+            <<interface>>
+            +on_entry_saved(event)*
+        }
+        class EntrySavedEvent {
+            +entry: MoodEntry
+            +previous_entries: tuple
+            +current_entries: tuple
+            +is_new_day: bool
+        }
+        class BadgeWatcher {
+            -_book: BadgeBook
+            -_on_new_badges: Callable
+            +on_entry_saved(event)
+        }
+        class BadgeBook {
+            -_badges: tuple~Badge~
+            +default()$ BadgeBook
+            +board(entries) list~BadgeProgress~
+            +monthly(entries, today) list~MonthlySticker~
+            +earned(entries) list~Badge~
+            +newly_earned(before, after) list~Badge~
+            +find(key) Badge
+        }
+        class Badge {
+            <<abstract>>
+            +key: str
+            +title_th: str
+            +description_th: str
+            +goal: int
+            +tone: str
+            +icon: str
+            #_current(stats)* int
+            +progress(stats) BadgeProgress
+            +is_earned(stats) bool
+        }
+        class FirstPageBadge
+        class StreakBadge
+        class StorytellerBadge
+        class MusicLoverBadge
+        class AllMoodsBadge
+        class MonthlyBadge {
+            +GOAL_DAYS = 20
+            +short_title: str
+            +tone: str
+            +from_key(key)$ MonthlyBadge
+            +top_mood(stats) Mood
+        }
+        class BadgeProgress {
+            +badge: Badge
+            +current: int
+            +goal: int
+            +earned: bool
+            +percent: int
+        }
+        class MonthlySticker {
+            +progress: BadgeProgress
+            +mood: Mood
+        }
     }
 
-    class MoodRepository {
-        <<abstract>>
-        +save(entry)*
-        +find_by_date(d) MoodEntry*
-        +find_by_month(y, m) list*
-        +find_all() list*
-        +delete(d)*
-    }
-
-    class SQLiteMoodRepository {
-        -_db_path: str
-        -_user_id: int
-        -_connect()
-        -_row_to_entry(row) MoodEntry
-        +save(entry)
-        +find_by_date(d) MoodEntry
-        +find_by_month(y, m) list
-        +find_all() list
-        +delete(d)
-    }
-
-    class MoodStatistics {
-        -_entries: list~MoodEntry~
-        +most_frequent_mood() Mood
-        +distribution() dict
-        +daily_valence() list
-        +average_valence() float
-        +current_streak(today) int
-        +platform_counts() dict
-        +insight_message() str
-    }
-
-    class MoodCalendar {
-        -_year: int
-        -_month: int
-        -_entries: dict
-        +weeks() list
-        +previous_month() tuple
-        +next_month() tuple
-    }
-
-    class MoodTrackerService {
-        -_repo: MoodRepository
-        +record_today(mood, journal, urls)
-        +get_entry(d) MoodEntry
-        +update_entry(...)
-        +delete_entry(d)
-        +get_calendar(y, m) MoodCalendar
-        +get_statistics(y, m) MoodStatistics
-        +export_csv() str
-        +subscribe(observer)
-        +unsubscribe(observer)
-        -_notify(event)
-    }
-
-    class MoodTrackerError {
-        <<exception>>
-        +field: str
-        +default_message: str
-        +message_th: str
-        +field_key: str
-    }
-    class InvalidMusicUrlError {
-        +slot: int
-        +field_key: str
-    }
-    class JournalTooLongError {
-        +max_length: int
-    }
-    class MusicLimitError {
-        +max_music: int
-    }
-    class ValueError {
-        <<builtin>>
-    }
-
-    class EntryObserver {
-        <<interface>>
-        +on_entry_saved(event)*
-    }
-    class EntrySavedEvent {
-        +entry: MoodEntry
-        +previous_entries: tuple
-        +current_entries: tuple
-        +is_new_day: bool
-    }
-    class Badge {
-        <<abstract>>
-        +key: str
-        +title_th: str
-        +goal: int
-        +tone: str
-        #_current(stats) int*
-        +progress(stats) BadgeProgress
-        +is_earned(stats) bool
-    }
-    class BadgeBook {
-        +default() BadgeBook$
-        +board(entries) list
-        +newly_earned(before, after) list
-    }
-    class BadgeWatcher {
-        +on_entry_saved(event)
-    }
-
-    class User {
-        -__email: str
-        -__password_hash: str
-        -__id: int
-        +MIN_PASSWORD_LENGTH = 8
-        +register(email, password)$ User
-        +normalize_email(email)$ str
-        +email: str
-        +user_id: int
-        +check_password(password) bool
-    }
-    class UserRepository {
-        <<abstract>>
-        +add(user) User
-        +find_by_email(email) User
-        +find_by_id(id) User
-    }
-    class SQLiteUserRepository
-    class InMemoryUserRepository
-    class AuthService {
-        -_users: UserRepository
-        +register(email, password) User
-        +login(email, password) User
-        +get(user_id) User
-    }
-    class AuthError
-
-    UserRepository <|-- SQLiteUserRepository
-    UserRepository <|-- InMemoryUserRepository
-    UserRepository ..> User : stores
-    AuthService o-- UserRepository
-    AuthService ..> User : creates
-    AuthService ..> AuthError : raises
-    MoodTrackerError <|-- AuthError
-    AuthError <|-- InvalidEmailError
-    AuthError <|-- EmailTakenError
-    AuthError <|-- WeakPasswordError
-    AuthError <|-- WrongCredentialsError
-    User "1" -- "0..*" MoodEntry : owns (user_id)
-
-    MoodTrackerService o-- "0..*" EntryObserver : notifies
-    MoodTrackerService ..> EntrySavedEvent : creates
-    EntryObserver <|.. BadgeWatcher
-    BadgeWatcher --> BadgeBook
-    BadgeBook o-- "1..*" Badge
-    Badge <|-- FirstPageBadge
-    Badge <|-- StreakBadge
-    Badge <|-- StorytellerBadge
-    Badge <|-- MusicLoverBadge
-    Badge <|-- AllMoodsBadge
-    Badge ..> MoodStatistics : uses
-
+    %% Inheritance: errors
     ValueError <|-- MoodTrackerError
     MoodTrackerError <|-- InvalidMoodError
     MoodTrackerError <|-- JournalTooLongError
@@ -251,24 +287,63 @@ classDiagram
     InvalidMusicUrlError <|-- InsecureMusicUrlError
     InvalidMusicUrlError <|-- DuplicateMusicError
     InvalidMusicUrlError <|-- MusicNotFoundError
-    Mood ..> InvalidMoodError : raises
-    Music ..> InvalidMusicUrlError : raises
-    MoodEntry ..> MoodTrackerError : raises
-    MoodTrackerService ..> MoodTrackerError : raises
+    MoodTrackerError <|-- AuthError
+    AuthError <|-- InvalidEmailError
+    AuthError <|-- EmailTakenError
+    AuthError <|-- WeakPasswordError
+    AuthError <|-- WrongCredentialsError
 
+    %% Inheritance: music (Polymorphism)
     Music <|-- SpotifyMusic
     Music <|-- YouTubeMusic
     Music <|-- AppleMusic
     Music <|-- SoundCloudMusic
     Music <|-- GenericMusic
-    MoodRepository <|-- SQLiteMoodRepository
 
+    %% Inheritance: repositories
+    MoodRepository <|-- SQLiteMoodRepository
+    MoodRepository <|-- InMemoryMoodRepository
+    UserRepository <|-- SQLiteUserRepository
+    UserRepository <|-- InMemoryUserRepository
+
+    %% Inheritance: badges (Template Method) and Observer
+    Badge <|-- FirstPageBadge
+    Badge <|-- StreakBadge
+    Badge <|-- StorytellerBadge
+    Badge <|-- MusicLoverBadge
+    Badge <|-- AllMoodsBadge
+    Badge <|-- MonthlyBadge
+    EntryObserver <|.. BadgeWatcher
+
+    %% Composition / aggregation / association
     MoodEntry "1" *-- "0..3" Music : contains
     MoodEntry --> Mood : has
+    User "1" -- "0..*" MoodEntry : owns
+    MoodCalendar "1" *-- "28..31" CalendarDay
+    CalendarDay --> MoodEntry
+    MoodStatistics --> MoodEntry
+    MoodTrackerService o-- MoodRepository
+    MoodTrackerService o-- "0..*" EntryObserver : notifies
+    AuthService o-- UserRepository
+    BadgeWatcher --> BadgeBook
+    BadgeBook o-- "1..*" Badge
+    MonthlySticker *-- BadgeProgress
+
+    %% Dependencies
     MusicFactory ..> Music : creates
     SQLiteMoodRepository ..> MusicFactory : uses
-    MoodTrackerService o-- MoodRepository
+    MoodTrackerService ..> MusicFactory : uses
+    MoodTrackerService ..> EntrySavedEvent : creates
     MoodTrackerService ..> MoodStatistics : creates
     MoodTrackerService ..> MoodCalendar : creates
-    MoodStatistics --> MoodEntry
-    MoodCalendar --> MoodEntry
+    MoodTrackerService ..> MoodTrackerError : raises
+    AuthService ..> User : creates
+    AuthService ..> AuthError : raises
+    UserRepository ..> User : stores
+    Badge ..> MoodStatistics : uses
+    Badge ..> BadgeProgress : creates
+    BadgeBook ..> MonthlySticker : creates
+    MonthlyBadge ..> Mood : top_mood
+    Mood ..> InvalidMoodError : raises
+    Music ..> InvalidMusicUrlError : raises
+    MoodEntry ..> MoodTrackerError : raises

@@ -1,23 +1,43 @@
 sequenceDiagram
     actor U as ผู้ใช้
-    participant R as Flask Route
+    participant R as Flask Route (POST /entry)
     participant S as MoodTrackerService
     participant F as MusicFactory
-    participant E as MoodEntry
     participant DB as SQLiteMoodRepository
+    participant E as MoodEntry
+    participant W as BadgeWatcher
+    participant B as BadgeBook
 
-    U->>R: POST /entry (mood, journal, urls)
-    R->>S: record_today(mood, journal, urls)
-    S->>DB: find_by_date(today)
-    DB-->>S: None หรือ MoodEntry เดิม
-    S->>E: new MoodEntry / change_mood()
-    S->>E: write_journal(text)
-    loop แต่ละ URL
-        S->>F: create(url)
+    U->>R: POST /entry (mood, journal, urls, titles)
+    R->>S: record_today(mood, journal, urls, titles)
+    S->>S: update_entry(today, ...)
+    loop แต่ละ URL ที่ไม่ว่าง
+        S->>F: create(url, title)
         F-->>S: SpotifyMusic / YouTubeMusic / ...
-        S->>E: attach_music(music)
     end
-    S->>DB: save(entry)
-    DB-->>S: ok
-    S-->>R: entry
-    R-->>U: redirect /entry/<date> + flash "บันทึกแล้ว"
+
+    alt ข้อมูลผิด (MoodTrackerError)
+        S-->>R: raise InvalidMusicUrlError / DuplicateMusicError / ...
+        R-->>U: 400 แสดงฟอร์มเดิม + ข้อความผิดใต้ช่อง
+    else ข้อมูลถูก
+        S->>DB: find_all() (ก่อนบันทึก)
+        S->>DB: find_by_date(today)
+        DB-->>S: None หรือ MoodEntry เดิม
+        S->>E: new MoodEntry / change_mood(mood)
+        S->>E: write_journal(text)
+        S->>E: clear_music()
+        loop แต่ละเพลง
+            S->>E: attach_music(music)
+        end
+        S->>DB: save(entry)
+        DB-->>S: entry
+        S->>DB: find_all() (หลังบันทึก)
+        S->>W: _notify(EntrySavedEvent) → on_entry_saved(event)
+        W->>B: newly_earned(before, after)
+        B-->>W: list[Badge]
+        opt ได้สติกเกอร์ใหม่
+            W-->>U: flash(badge.key, "badge") → ป๊อปอัปสติกเกอร์ใหม่
+        end
+        S-->>R: entry
+        R-->>U: redirect /entry/<date> + flash "บันทึกแล้ว"
+    end

@@ -1,27 +1,47 @@
 flowchart LR
     User((ผู้ใช้))
     subgraph System["Mood Tracker"]
-        UC1([เลือกอารมณ์ประจำวัน])
-        UC2([เขียนบันทึกประจำวัน])
-        UC3([แนบลิงก์เพลง])
-        UC4([ดูปฏิทินอารมณ์])
-        UC5([ดูรายละเอียดรายวัน / ฟังเพลง])
-        UC6([แก้ไข / ลบบันทึก])
-        UC7([ดูสถิติรายเดือน])
-        UC8([Export ข้อมูล CSV])
-        UC9([สร้างสมุด / สมัครด้วยอีเมล])
-        UC10([เข้าสู่ระบบ])
-        UC11([ออกจากระบบ])
+        direction TB
+        subgraph Account["บัญชี"]
+            UC9([สร้างสมุด / สมัครด้วยอีเมล])
+            UC10([เข้าสู่ระบบ])
+            UC11([ออกจากระบบ])
+            UC12([ดูโปรไฟล์และสถิติรวม])
+        end
+        subgraph Daily["บันทึกประจำวัน"]
+            UC1([บันทึกอารมณ์ประจำวัน])
+            UC2([เขียนบันทึกสั้น ๆ])
+            UC3([แนบลิงก์เพลง])
+            UC5([ดูรายละเอียดรายวัน / ฟังเพลง])
+            UC6([แก้ไข / ลบบันทึก])
+            UC14([ได้รับสติกเกอร์ใหม่])
+        end
+        subgraph Review["ย้อนดู"]
+            UC4([ดูปฏิทินอารมณ์])
+            UC7([ดูสถิติรายเดือน])
+            UC13([ดูสมุดสติกเกอร์ / ประจำเดือน])
+            UC8([Export ข้อมูล CSV])
+        end
     end
-    User --- UC1
-    User --- UC2
-    User --- UC3
-    User --- UC4
-    User --- UC7
-    User --- UC8
+
     User --- UC9
     User --- UC10
     User --- UC11
+    User --- UC12
+    User --- UC1
+    User --- UC5
+    User --- UC6
+    User --- UC4
+    User --- UC7
+    User --- UC13
+    User --- UC8
+
     UC1 -.include.-> UC10
+    UC4 -.include.-> UC10
+    UC7 -.include.-> UC10
+    UC12 -.include.-> UC10
+    UC2 -.extend.-> UC1
+    UC3 -.extend.-> UC1
+    UC14 -.extend.-> UC1
     UC4 -.include.-> UC5
-    UC5 -.extend.-> UC6
+    UC6 -.extend.-> UC5
