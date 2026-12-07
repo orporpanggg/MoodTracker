@@ -2,9 +2,30 @@ from datetime import date, timedelta
 
 import pytest
 
+from app import get_progress_range
 from moodtracker.models import Mood
 
 TODAY = date.today()
+
+
+@pytest.mark.parametrize(("today", "expected"), [
+    (date(2026, 1, 3), (1, 5, "วันที่ 1-5 ของเดือน")),
+    (date(2026, 1, 8), (6, 10, "วันที่ 6-10 ของเดือน")),
+    (date(2026, 1, 14), (11, 15, "วันที่ 11-15 ของเดือน")),
+    (date(2026, 1, 19), (16, 20, "วันที่ 16-20 ของเดือน")),
+    (date(2026, 1, 23), (21, 25, "วันที่ 21-25 ของเดือน")),
+    (date(2026, 1, 28), (26, 31, "วันที่ 26-31 ของเดือน")),
+    (date(2026, 1, 31), (26, 31, "วันที่ 26-31 ของเดือน")),
+    (date(2026, 4, 27), (26, 30, "วันที่ 26-30 ของเดือน")),
+])
+def test_get_progress_range_for_current_month(today, expected):
+    assert get_progress_range(today.year, today.month, today) == expected
+
+
+def test_get_progress_range_for_other_months():
+    today = date(2026, 6, 12)
+    assert get_progress_range(2026, 5, today) == (26, 31, "วันที่ 26-31 ของเดือน")
+    assert get_progress_range(2026, 7, today) == (1, 5, "วันที่ 1-5 ของเดือน")
 
 
 def svc(app):
@@ -195,7 +216,7 @@ def test_stats_with_data(client, app):
     page = client.get("/stats").get_data(as_text=True)
     assert "stats-data" in page and "โน้ตถึงตัวเอง" in page
     assert "1323" in page
-    assert "5 วันแรกของเดือน" in page
+    assert get_progress_range(TODAY.year, TODAY.month, TODAY)[2] in page
     assert "ข้อมูลจากบันทึกของคุณในเดือนนี้" in page
     assert '"valence": 2' in page
     assert 'class="top-mood"' in page and 'id="daily-chart"' in page
@@ -206,6 +227,19 @@ def test_stats_with_data(client, app):
     assert client.get("/static/css/style.css?v=8").status_code == 200
     chart_script = client.get("/static/js/stats.js?v=2").get_data(as_text=True)
     assert "dailyValueLabels" in chart_script and "ctx.fillText(label" in chart_script
+    assert "spanGaps: true" in chart_script
+
+
+def test_stats_shows_actual_days_and_count_for_final_range(client, app):
+    svc(app).update_entry(date(2024, 1, 31), Mood.CALM)
+
+    page = client.get("/stats?year=2024&month=1").get_data(as_text=True)
+
+    assert "วันที่ 26-31 ของเดือน" in page
+    assert "บันทึกแล้ว 1/6" in page
+    assert page.count('class="month-start__day"') + page.count('class="month-start__day is-filled"') == 6
+    for day in range(26, 32):
+        assert f"<span>{day}</span>" in page
 
 
 def test_bad_music_url_error_sits_next_to_its_field(client, app):

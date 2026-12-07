@@ -38,11 +38,11 @@
   </div>
   <div class="month-start">
     <div class="month-start__head">
-      <h2>5 วันแรกของเดือน</h2>
-      <span>บันทึกแล้ว {{ first_five|selectattr('entry')|list|length }}/5</span>
+      <h2>{{ range_title }}</h2>
+      <span>บันทึกแล้ว {{ progress_days|selectattr('entry')|list|length }}/{{ progress_days|length }}</span>
     </div>
     <div class="month-start__days">
-      {% for item in first_five %}
+      {% for item in progress_days %}
         {% set entry = item.entry %}
         <span class="month-start__day{% if entry %} is-filled{% endif %}"{% if entry %} style="--mood: {{ entry.mood.color }}"{% endif %}>
           {% if entry %}<span class="month-start__mood">{{ entry.mood.label_th }}</span>{% else %}<span class="month-start__empty"></span>{% endif %}

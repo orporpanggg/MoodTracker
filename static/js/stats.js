@@ -60,7 +60,7 @@
         labels: daily.map(function (d) { return d.day; }),
         datasets: [{
           data: daily.map(function (d) { return d.valence; }),
-          spanGaps: false,
+          spanGaps: true,
           clip: false,
           borderColor: INK,
           borderWidth: isMobile ? 2 : 2.5,
