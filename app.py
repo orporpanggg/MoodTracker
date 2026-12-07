@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import calendar
 import json
 import secrets
 from datetime import date
@@ -343,10 +344,12 @@ def register_routes(app: Flask) -> None:
             for day in range(1, cal.days_in_month() + 1)
         ]
         top = stats.most_frequent_mood()
-        first_five = [{"day": day, "entry": by_day.get(day)} for day in range(1, 6)]
+        range_start, range_end, range_title = get_progress_range(year, month, svc.today())
+        progress_days = [{"day": day, "entry": by_day.get(day)}
+                         for day in range(range_start, range_end + 1)]
         return render_template(
             "stats.html", active="stats", stats=stats, cal=cal, top=top,
-            first_five=first_five,
+            progress_days=progress_days, range_title=range_title,
             chart_data={"daily": daily,
                         "colors": {m.name: m.color for m in Mood},
                         "labels": {m.name: m.label_th for m in Mood}},
@@ -434,6 +437,22 @@ def _pick_selected(cal, stats, today: date) -> date | None:
     if (today.year, today.month) == (cal.year, cal.month):
         return today
     return stats.entries[-1].entry_date if stats.entries else None
+
+
+def get_progress_range(year: int, month: int, today: date) -> tuple[int, int, str]:
+    last_day = calendar.monthrange(year, month)[1]
+    if (year, month) < (today.year, today.month):
+        start, end = 26, last_day
+    elif (year, month) > (today.year, today.month):
+        start, end = 1, 5
+    else:
+        start = ((today.day - 1) // 5) * 5 + 1
+        end = start + 4
+        if start >= 26:
+            start, end = 26, last_day
+        else:
+            end = min(end, last_day)
+    return start, end, f"วันที่ {start}-{end} ของเดือน"
 
 
 def _month_options(today: date, count: int = 12) -> list[tuple[int, int]]:
