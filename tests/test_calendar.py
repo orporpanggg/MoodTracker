@@ -44,7 +44,7 @@ def test_ignores_entries_of_other_months(make_entry):
 def test_calendar_day_is_frozen():
     cell = CalendarDay(1, date(2026, 3, 1), None, False)
     with pytest.raises(Exception):
-        cell.day = 2  # type: ignore[misc]
+        cell.day = 2
 
 
 @pytest.mark.parametrize("y, m", [(2026, 0), (2026, 13), (0, 1)])

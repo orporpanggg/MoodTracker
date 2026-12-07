@@ -60,9 +60,9 @@ def test_music_list_cannot_be_modified_from_outside():
     lst = e.music_list
     assert isinstance(lst, tuple)
     with pytest.raises(AttributeError):
-        lst.append(make(1)[0])  # type: ignore[attr-defined]
+        lst.append(make(1)[0])
     with pytest.raises(AttributeError):
-        e.music_list = ()  # type: ignore[misc]
+        e.music_list = ()
     assert len(e.music_list) == 1
 
 
@@ -75,7 +75,7 @@ def test_private_attributes_are_name_mangled():
 def test_no_entry_date_setter():
     e = MoodEntry(D, Mood.HAPPY)
     with pytest.raises(AttributeError):
-        e.entry_date = date(2020, 1, 1)  # type: ignore[misc]
+        e.entry_date = date(2020, 1, 1)
     assert e.entry_date == D
 
 
@@ -90,7 +90,7 @@ def test_change_mood_requires_enum(bad):
 
 def test_entry_date_must_be_date():
     with pytest.raises(ValueError):
-        MoodEntry("2026-03-14", Mood.HAPPY)  # type: ignore[arg-type]
+        MoodEntry("2026-03-14", Mood.HAPPY)
 
 
 def test_remove_and_clear_music():

@@ -155,7 +155,7 @@ class MonthlyBadge(Badge):
             return None
 
     @property
-    def tone(self) -> str:  # type: ignore[override]
+    def tone(self) -> str:
         return self.TONES[(self._month - 1) % len(self.TONES)]
 
     @property

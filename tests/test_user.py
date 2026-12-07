@@ -17,7 +17,7 @@ def test_register_normalises_email_and_hashes_password():
     assert user.password_hash.startswith("scrypt:")
     assert user.check_password("secret-pass")
     assert not user.check_password("secret-pasS")
-    assert not user.check_password(None)  # type: ignore[arg-type]
+    assert not user.check_password(None)
     assert "scrypt" not in repr(user)
 
 
