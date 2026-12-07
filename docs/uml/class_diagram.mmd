@@ -57,6 +57,7 @@ classDiagram
         class SpotifyMusic {
             -_content_type: str
             -_content_id: str
+            +canonical_url: str
             +get_embed_html() str
         }
         class YouTubeMusic {
@@ -175,6 +176,11 @@ classDiagram
             +subscribe(observer)
             +unsubscribe(observer)
             -_notify(event)
+        }
+        class SpotifyMetadataService {
+            -_fetch: Callable
+            -_cache: OrderedDict
+            +lookup(url) dict
         }
         class AuthService {
             -_users: UserRepository
@@ -325,6 +331,7 @@ classDiagram
     MoodTrackerService o-- MoodRepository
     MoodTrackerService o-- "0..*" EntryObserver : notifies
     AuthService o-- UserRepository
+    SpotifyMetadataService ..> SpotifyMusic : uses
     BadgeWatcher --> BadgeBook
     BadgeBook o-- "1..*" Badge
     MonthlySticker *-- BadgeProgress

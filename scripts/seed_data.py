@@ -8,11 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from config import Config  # noqa: E402
-from moodtracker.models import Mood  # noqa: E402
-from moodtracker.models import EmailTakenError  # noqa: E402
-from moodtracker.repositories import SQLiteMoodRepository, SQLiteUserRepository  # noqa: E402
-from moodtracker.services import AuthService, MoodTrackerService  # noqa: E402
+from config import Config
+from moodtracker.models import Mood
+from moodtracker.models import EmailTakenError
+from moodtracker.repositories import SQLiteMoodRepository, SQLiteUserRepository
+from moodtracker.services import AuthService, MoodTrackerService
 
 DEMO_EMAIL = "demo@moodtracker.local"
 DEMO_PASSWORD = "demo-notebook"

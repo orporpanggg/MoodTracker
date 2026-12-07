@@ -28,7 +28,7 @@ URL_CASES = [
 
 def test_music_is_abstract():
     with pytest.raises(TypeError):
-        Music("https://example.com")  # type: ignore[abstract]
+        Music("https://example.com")
 
 
 @pytest.mark.parametrize("url, expected_cls", URL_CASES)

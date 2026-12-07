@@ -1,12 +1,9 @@
 from __future__ import annotations
 
 import calendar
-import json
 import secrets
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlencode
-from urllib.request import urlopen
 
 from flask import (
     Flask, Response, abort, current_app, flash, g, has_request_context, jsonify, redirect,
@@ -16,10 +13,10 @@ from flask import (
 import ui_helpers as ui
 from config import Config, load_or_create_secret_key
 from moodtracker.models import Mood, MoodEntry, MoodTrackerError, MusicFactory, User
-from moodtracker.models.music import SpotifyMusic
 from moodtracker.repositories import SQLiteMoodRepository, SQLiteUserRepository
 from moodtracker.services import (
     AuthService, Badge, BadgeBook, BadgeWatcher, MonthlyBadge, MoodTrackerService,
+    SpotifyMetadataService,
 )
 
 PUBLIC_ENDPOINTS = {"login", "register", "static"}
@@ -45,6 +42,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.extensions["auth_service"] = AuthService(SQLiteUserRepository(db))
     app.extensions["service_for"] = service_for
     app.extensions["badge_book"] = book
+    app.extensions["spotify_metadata"] = SpotifyMetadataService()
 
     register_template_helpers(app)
     register_auth(app)
@@ -382,18 +380,12 @@ def register_routes(app: Flask) -> None:
     def spotify_metadata():
         url = request.args.get("url", "")
         try:
-            music = SpotifyMusic(url)
-        except ValueError:
+            metadata = current_app.extensions["spotify_metadata"].lookup(url)
+        except MoodTrackerError:
             return jsonify({}), 400
-        query = urlencode({"url": music.canonical_url})
-        try:
-            with urlopen(f"https://open.spotify.com/oembed?{query}", timeout=2) as response:
-                metadata = json.loads(response.read(65536))
         except (OSError, ValueError):
             return jsonify({}), 502
-        if not isinstance(metadata, dict):
-            return jsonify({}), 502
-        return jsonify(title=metadata.get("title"), thumbnail_url=metadata.get("thumbnail_url"))
+        return jsonify(metadata)
 
     @app.get("/api/preview-music")
     def preview_music():

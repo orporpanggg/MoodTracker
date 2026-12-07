@@ -9,7 +9,7 @@ from moodtracker.repositories import MoodRepository
 
 def test_repository_is_abstract():
     with pytest.raises(TypeError):
-        MoodRepository()  # type: ignore[abstract]
+        MoodRepository()
 
 
 def test_save_and_find(any_repo, make_entry):

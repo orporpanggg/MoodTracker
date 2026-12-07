@@ -39,6 +39,14 @@ flask --app app run
 
 หรือจะกด "สร้างเล่มใหม่" เพื่อสมัครบัญชีใหม่ก็ได้ ข้อมูลทั้งหมดเก็บอยู่ในไฟล์ `instance/moodtracker.db`
 
+### รันชุดทดสอบ
+
+```bash
+pytest
+```
+
+คำสั่งนี้รันเทสทั้งหมดในโฟลเดอร์ `tests/` และแสดงว่าเทสครอบคลุมโค้ดในโฟลเดอร์ `moodtracker/` กี่เปอร์เซ็นต์ GitHub Actions ก็รันคำสั่งเดียวกันทุกครั้งที่ push โค้ดขึ้น GitHub
+
 ### เปิดดูแบบมือถือ
 
 แอปนี้ออกแบบมาสำหรับมือถือ วิธีที่ง่ายที่สุดคือเปิดใน Chrome แล้วกด F12 จากนั้นกดปุ่ม Toggle device toolbar แล้วเลือกขนาดจอมือถือ
@@ -166,6 +174,7 @@ classDiagram
         class SpotifyMusic {
             -_content_type: str
             -_content_id: str
+            +canonical_url: str
             +get_embed_html() str
         }
         class YouTubeMusic {
@@ -284,6 +293,11 @@ classDiagram
             +subscribe(observer)
             +unsubscribe(observer)
             -_notify(event)
+        }
+        class SpotifyMetadataService {
+            -_fetch: Callable
+            -_cache: OrderedDict
+            +lookup(url) dict
         }
         class AuthService {
             -_users: UserRepository
@@ -434,6 +448,7 @@ classDiagram
     MoodTrackerService o-- MoodRepository
     MoodTrackerService o-- "0..*" EntryObserver : notifies
     AuthService o-- UserRepository
+    SpotifyMetadataService ..> SpotifyMusic : uses
     BadgeWatcher --> BadgeBook
     BadgeBook o-- "1..*" Badge
     MonthlySticker *-- BadgeProgress
@@ -569,7 +584,7 @@ sequenceDiagram
 ## 5. ข้อจำกัดและแนวทางพัฒนาต่อ
 
 - ยังไม่มีระบบยืนยันอีเมลและระบบ "ลืมรหัสผ่าน"
-- ยังไม่ดึงชื่อเพลงและศิลปินจากลิงก์ให้อัตโนมัติ ผู้ใช้ต้องพิมพ์ชื่อเพลงเอง
+- ดึงชื่อเพลงและรูปปกให้อัตโนมัติเฉพาะลิงก์ Spotify แพลตฟอร์มอื่นผู้ใช้ต้องพิมพ์ชื่อเพลงเอง
 - ตัวเล่นเพลงต้องใช้อินเทอร์เน็ต และบางเพลงเจ้าของอาจไม่อนุญาตให้เปิดฟังนอกแพลตฟอร์ม
 - การแบ่งอารมณ์ตามค่า valence/arousal เป็นการจัดกลุ่มแบบง่ายเพื่อใช้แสดงผล ไม่ใช่แบบวัดทางจิตวิทยาที่ผ่านการรับรอง
 
