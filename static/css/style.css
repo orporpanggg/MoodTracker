@@ -954,7 +954,11 @@ a.day:hover .day__num { outline: 2px solid var(--rule); }
 .about-note p { font-size: var(--fs-xs); line-height: 1.55; color: var(--sticky-ink); }
 .about-note__hotline { font-weight: 500; }
 .refs { font-size: var(--fs-sm); color: var(--muted); }
-.refs summary { cursor: pointer; font-family: var(--font-hand); font-size: var(--fs-md); color: var(--ink); min-height: 44px; display: flex; align-items: center; }
+.refs summary { cursor: pointer; font-family: var(--font-hand); font-size: var(--fs-md); color: var(--ink); min-height: 44px; display: flex; align-items: center; gap: var(--s-2); list-style: none; }
+.refs summary::-webkit-details-marker { display: none; }
+.refs__chev { display: inline-flex; transform: rotate(90deg); transition: transform .2s ease; }
+.refs[open] .refs__chev { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .refs__chev { transition: none; } }
 .refs ol { padding-left: var(--gutter); margin: var(--s-1) 0 0; line-height: 1.6; display: flex; flex-direction: column; gap: 6px; }
 @media (min-width: 768px) {
   .about-intro { font-size: var(--fs-base); max-width: 640px; }

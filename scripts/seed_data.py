@@ -27,7 +27,7 @@ SAMPLE_MUSIC = [
     ("https://www.youtube.com/watch?v=jfKfPfyJRdk", "lofi hip hop radio"),
     ("https://music.youtube.com/watch?v=JGwWNGJdvx8", "Shape of You"),
     ("https://music.apple.com/th/album/blinding-lights/1488408555?i=1488408568", "Blinding Lights"),
-    ("https://soundcloud.com/lofi-girl/sets/lofi-hip-hop-beats", "Lofi beats"),
+    ("https://soundcloud.com/theweeknd/blinding-lights", "Blinding Lights"),
 ]
 
 JOURNALS = {
